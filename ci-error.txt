@@ -1,0 +1,3 @@
+To https://github.com/quantumshotnexa-star/pixel-player-mod.git
+ ! [remote rejected]   lowend -> lowend (refusing to allow a GitHub App to create or update workflow `.github/workflows/codeql.yml` without `workflows` permission)
+error: failed to push some refs to 'https://github.com/quantumshotnexa-star/pixel-player-mod.git'
