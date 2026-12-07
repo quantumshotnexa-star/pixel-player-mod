@@ -1260,8 +1260,8 @@ fun SettingsCategoryScreen(
                                 SwitchSettingItem(
                                     title = stringResource(R.string.settings_use_device_library_matches_title),
                                     subtitle = stringResource(R.string.settings_use_device_library_matches_desc),
-                                    // One switch for "play a copy you already have": phone files and Telegram.
-                                    checked = uiState.useDeviceLibraryMatches || uiState.preferTelegramAlternative,
+                                    // One switch for "play a copy you already have" from this phone.
+                                    checked = uiState.useDeviceLibraryMatches,
                                     onCheckedChange = { settingsViewModel.setUseExistingCopies(it) },
                                     leadingIcon = { Icon(Icons.Rounded.MusicNote, null, tint = MaterialTheme.colorScheme.secondary) }
                                 )

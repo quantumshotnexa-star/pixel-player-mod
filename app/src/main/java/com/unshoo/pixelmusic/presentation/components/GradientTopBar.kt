@@ -108,7 +108,6 @@ fun HomeGradientTopBar(
     onNavigationIconClick: () -> Unit,
     onMoreOptionsClick: () -> Unit,
     onBetaClick: () -> Unit,
-    onTelegramClick: () -> Unit,
     onMenuClick: () -> Unit = {},
     isScrolled: Boolean = false,
     floatingHeaderEnabled: Boolean = false,
@@ -170,28 +169,6 @@ fun HomeGradientTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = Color.Transparent,
-                    shadowElevation = pillElevation
-                ) {
-                    FilledIconButton(
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = onTelegramClick,
-                        modifier = Modifier.size(44.dp),
-                        shape = CircleShape
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Cloud,
-                            contentDescription = stringResource(R.string.presentation_batch_g_topbar_cd_telegram),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
                 Surface(
                     shape = CircleShape,
                     color = Color.Transparent,
@@ -277,18 +254,6 @@ fun HomeGradientTopBar(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(end = 14.dp)
                     ) {
-                        FilledIconButton(
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ),
-                            onClick = onTelegramClick
-                        ) {
-                            Icon(
-                                 imageVector = Icons.Rounded.Cloud,
-                                 contentDescription = stringResource(R.string.presentation_batch_g_topbar_cd_telegram)
-                            )
-                        }
                         Spacer(modifier = Modifier.size(6.dp))
                         FilledIconButton(
                             colors = IconButtonDefaults.filledIconButtonColors(

@@ -15,7 +15,7 @@
     <string name="presentation_batch_b_accounts_no_linked_body">Conecta un proveedor para gestionarlo desde esta pantalla.</string>
     <string name="presentation_batch_b_accounts_connect_service">Conectar %1$s</string>
     <string name="presentation_batch_b_accounts_service_paren_coming_soon">%1$s (próximamente)</string>
-    <string name="presentation_batch_b_service_telegram">Telegram</string>
+
     <string name="presentation_batch_b_service_netease">NetEase Music</string>
 
     <!-- PlaylistDetailScreen -->

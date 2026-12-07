@@ -169,11 +169,7 @@ fun QuickPicksSection(
         Toast.makeText(context, "Added to queue", Toast.LENGTH_SHORT).show()
     }
     val handleDownload: (Song) -> Unit = onDownload ?: { song ->
-        if (song.telegramFileId != null && song.youtubeId == null) {
-            songInfoViewModel.downloadTelegramSong(song)
-        } else {
-            songInfoViewModel.downloadYoutubeSong(song)
-        }
+        songInfoViewModel.downloadYoutubeSong(song)
         Toast.makeText(context, "Download started", Toast.LENGTH_SHORT).show()
     }
 

@@ -47,7 +47,6 @@ import android.graphics.ImageDecoder
 import android.os.Build
 import android.provider.MediaStore
 import coil.imageLoader
-import com.unshoo.pixelmusic.data.preferences.TelegramTopicDisplayMode
 import com.unshoo.pixelmusic.data.ai.AiPlaylistGenerator
 import com.unshoo.pixelmusic.R
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -73,9 +72,7 @@ import kotlin.math.absoluteValue
 
 data class PlaylistUiState(
     val playlists: List<Playlist> = emptyList(),
-    val showTelegramCloudPlaylists: Boolean = true,
     val showSmartMixPlaylists: Boolean = true,
-    val telegramTopicDisplayMode: TelegramTopicDisplayMode = TelegramTopicDisplayMode.CHANNELS_AND_TOPICS,
     val currentPlaylistSongs: List<Song> = emptyList(),
     val currentPlaylistDetails: Playlist? = null,
     val isLoading: Boolean = false,
@@ -164,9 +161,7 @@ class PlaylistViewModel @Inject constructor(
 
     init {
         loadPlaylistsAndInitialSortOption()
-        observeTelegramCloudPlaylistVisibility()
         observeSmartMixPlaylistVisibility()
-        observeTelegramTopicDisplayMode()
         observePlaylistOrderModes()
     }
 
@@ -211,14 +206,6 @@ class PlaylistViewModel @Inject constructor(
         }
     }
 
-    private fun observeTelegramCloudPlaylistVisibility() {
-        viewModelScope.launch {
-            playlistPreferencesRepository.showTelegramCloudPlaylistsFlow.collect { show ->
-                _uiState.update { it.copy(showTelegramCloudPlaylists = show) }
-            }
-        }
-    }
-
     private fun observeSmartMixPlaylistVisibility() {
         viewModelScope.launch {
             userPreferencesRepository.showSmartMixPlaylistsFlow.collect { show ->
@@ -238,21 +225,6 @@ class PlaylistViewModel @Inject constructor(
         if (show) return playlists
         return playlists.filterNot { playlist ->
             playlist.source == "LASTFM_MIX" || playlist.source == "AI" || playlist.isAiGenerated
-        }
-    }
-
-    private fun observeTelegramTopicDisplayMode() {
-        viewModelScope.launch {
-            playlistPreferencesRepository.telegramTopicDisplayModeFlow.collect { mode ->
-                _uiState.update { it.copy(telegramTopicDisplayMode = mode) }
-            }
-        }
-    }
-
-    fun setTelegramTopicDisplayMode(mode: TelegramTopicDisplayMode) { // Simplified
-        _uiState.update { it.copy(telegramTopicDisplayMode = mode) }
-        viewModelScope.launch {
-            playlistPreferencesRepository.setTelegramTopicDisplayMode(mode)
         }
     }
 
@@ -2207,15 +2179,6 @@ class PlaylistViewModel @Inject constructor(
 
         viewModelScope.launch {
             playlistPreferencesRepository.setPlaylistsSortOption(sortOption.storageKey)
-        }
-    }
-
-    fun setShowTelegramCloudPlaylists(show: Boolean) {
-        if (_uiState.value.showTelegramCloudPlaylists == show) return
-
-        _uiState.update { it.copy(showTelegramCloudPlaylists = show) }
-        viewModelScope.launch {
-            playlistPreferencesRepository.setShowTelegramCloudPlaylists(show)
         }
     }
 

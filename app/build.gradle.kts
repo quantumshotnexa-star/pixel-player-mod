@@ -97,10 +97,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val telegramApiId = localProperties.getProperty("TELEGRAM_API_ID") ?: ""
-        val telegramApiHash = localProperties.getProperty("TELEGRAM_API_HASH") ?: ""
-        buildConfigField("int", "TELEGRAM_API_ID", telegramApiId.ifEmpty { "0" })
-        buildConfigField("String", "TELEGRAM_API_HASH", "\"$telegramApiHash\"")
 
         val gitCommitHash = providers.exec {
             commandLine("git", "rev-parse", "--short", "HEAD")
@@ -420,7 +416,6 @@ dependencies {
     if (discordSdkAvailable) implementation(files("libs/discord_partner_sdk.aar"))
     implementation(libs.androidx.browser)
     implementation(libs.google.play.services.cast.framework)
-    implementation(libs.tdlib)
 
     // UI Utilities & Performance
 

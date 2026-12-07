@@ -157,17 +157,17 @@
     <string name="presentation_batch_f_unknown_short">\?</string>
 
     <!-- Telegram login -->
-    <string name="presentation_batch_f_telegram_login_title">Connexion Telegram</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">Vous modifiez votre numéro. L\'envoi d\'un nouveau code remplacera le précédent.</string>
+
+
     <string name="presentation_batch_f_working">Opération en cours…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Initialisation de Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">Déconnexion…</string>
-    <string name="presentation_batch_f_telegram_status_closing">Fermeture de la session…</string>
-    <string name="presentation_batch_f_telegram_status_closed">Session fermée. Réouvrez la connexion pour continuer.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">Préparation d\'une session Telegram sécurisée…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">En attente de la réponse de Telegram…</string>
-    <string name="presentation_batch_f_connect_telegram">Connecter Telegram</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">Connexion avec gestion d\'erreurs robuste, contrôle des délais et étapes modifiables.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">Numéro de téléphone</string>
     <string name="presentation_batch_f_phone_number_subtitle">Entrez votre numéro Telegram. Vous pourrez revenir le modifier plus tard.</string>
     <string name="presentation_batch_f_phone_number_hint">Numéro de téléphone</string>
@@ -188,7 +188,7 @@
     <string name="presentation_batch_f_please_wait">Veuillez patienter…</string>
 
     <!-- Telegram dashboard -->
-    <string name="presentation_batch_f_telegram_channels_title">Canaux Telegram</string>
+
     <string name="presentation_batch_f_add_channel_fab">Ajouter un canal</string>
     <string name="presentation_batch_f_public_channel_fallback">Canal Telegram public</string>
     <string name="presentation_batch_f_syncing">Synchronisation en cours</string>
@@ -198,7 +198,7 @@
     <string name="presentation_batch_f_cd_channel_options">Options du canal</string>
     <string name="presentation_batch_f_topics_heading">Sujets</string>
     <string name="presentation_batch_f_syncing_channel">Synchronisation du canal</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Mise à jour des chansons depuis Telegram</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">Récupérer les dernières chansons de ce canal</string>
     <string name="presentation_batch_f_remove_channel">Supprimer le canal</string>
     <string name="presentation_batch_f_remove_channel_subtitle">Arrêter la synchronisation et supprimer les chansons en cache</string>

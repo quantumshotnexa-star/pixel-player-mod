@@ -18,7 +18,7 @@
     <string name="cd_locate_current_song">Locate current song</string>
     <string name="library_storage_filter_all_songs">All</string>
     <string name="library_storage_filter_local">Local only</string>
-    <string name="library_storage_filter_telegram">Telegram</string>
+
     <string name="library_storage_filter_youtube">YouTube</string>
     <string name="library_storage_filter_online">CLOUD</string>
     <string name="library_storage_filter_offline">LOCAL</string>

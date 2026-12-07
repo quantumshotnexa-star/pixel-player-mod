@@ -159,17 +159,17 @@
     <string name="presentation_batch_f_unknown_short">\?</string>
 
     <!-- Telegram login -->
-    <string name="presentation_batch_f_telegram_login_title">Telegram-innlogging</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">Du redigerer nummeret ditt. Ved å sende koden på nytt erstattes den forrige.</string>
+
+
     <string name="presentation_batch_f_working">Arbeider…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Initialiserer Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">Logger ut…</string>
-    <string name="presentation_batch_f_telegram_status_closing">Lukker sesjon…</string>
-    <string name="presentation_batch_f_telegram_status_closed">Sesjon lukket. Gjenåpne innlogging for å fortsette.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">Forbereder sikker Telegram-sesjon…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">Venter på svar fra Telegram…</string>
-    <string name="presentation_batch_f_connect_telegram">Koble til Telegram</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">Innlogging med feilhåndtering, tidsavbrudd og redigerbare trinn.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">Telefonnummer</string>
     <string name="presentation_batch_f_phone_number_subtitle">Skriv inn ditt Telegram-nummer. Du kan endre det senere.</string>
     <string name="presentation_batch_f_phone_number_hint">Telefonnummer</string>
@@ -190,7 +190,7 @@
     <string name="presentation_batch_f_please_wait">Vennligst vent…</string>
 
     <!-- Telegram dashboard -->
-    <string name="presentation_batch_f_telegram_channels_title">Telegram-kanaler</string>
+
     <string name="presentation_batch_f_add_channel_fab">Legg til kanal</string>
     <string name="presentation_batch_f_public_channel_fallback">Offentlig Telegram-kanal</string>
     <string name="presentation_batch_f_syncing">Synkroniserer</string>
@@ -200,7 +200,7 @@
     <string name="presentation_batch_f_cd_channel_options">Kanalalternativer</string>
     <string name="presentation_batch_f_topics_heading">Emner</string>
     <string name="presentation_batch_f_syncing_channel">Synkroniserer kanal</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Oppdaterer sanger fra Telegram</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">Hent siste sanger fra denne kanalen</string>
     <string name="presentation_batch_f_remove_channel">Fjern kanal</string>
     <string name="presentation_batch_f_remove_channel_subtitle">Stopp synkronisering og fjern cachede sanger</string>

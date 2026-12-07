@@ -159,17 +159,17 @@
     <string name="presentation_batch_f_unknown_short">\?</string>
 
     <!-- Telegram login -->
-    <string name="presentation_batch_f_telegram_login_title">Telegram Login</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">You are editing your number. Sending code again will replace the previous one.</string>
+
+
     <string name="presentation_batch_f_working">Working…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Initializing Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">Logging out…</string>
-    <string name="presentation_batch_f_telegram_status_closing">Closing session…</string>
-    <string name="presentation_batch_f_telegram_status_closed">Session closed. Re-open login to continue.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">Preparing secure Telegram session…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">Waiting for Telegram response…</string>
-    <string name="presentation_batch_f_connect_telegram">Connect Telegram</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">Connect Telegram to stream music from your channels and chats.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">Phone Number</string>
     <string name="presentation_batch_f_phone_number_subtitle">Enter your Telegram number. You can come back and edit it later.</string>
     <string name="presentation_batch_f_phone_number_hint">Phone number</string>
@@ -190,7 +190,7 @@
     <string name="presentation_batch_f_please_wait">Please wait…</string>
 
     <!-- Telegram dashboard -->
-    <string name="presentation_batch_f_telegram_channels_title">Telegram Channels</string>
+
     <string name="presentation_batch_f_add_channel_fab">Add Channel</string>
     <string name="presentation_batch_f_public_channel_fallback">Public Telegram channel</string>
     <string name="presentation_batch_f_syncing">Syncing</string>
@@ -200,7 +200,7 @@
     <string name="presentation_batch_f_cd_channel_options">Channel options</string>
     <string name="presentation_batch_f_topics_heading">Topics</string>
     <string name="presentation_batch_f_syncing_channel">Syncing channel</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Updating songs from Telegram</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">Fetch latest songs from this channel</string>
     <string name="presentation_batch_f_remove_channel">Remove channel</string>
     <string name="presentation_batch_f_remove_channel_subtitle">Stop syncing and remove cached songs</string>

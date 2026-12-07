@@ -191,7 +191,7 @@
     <string name="about_signal_community_first">Для сообщества</string>
     <string name="about_signal_material3">Material 3 дизайн</string>
     <string name="cd_open_github_profile">Открыть профиль GitHub</string>
-    <string name="cd_open_telegram">Открыть Telegram</string>
+
     <string name="cd_contributor_avatar">Аватар %1$s</string>
     <string name="cd_contributor_icon">Иконка %1$s</string>
 
@@ -378,7 +378,7 @@
     <string name="quick_import_title">Быстрый импорт</string>
     <string name="quick_import_desc">Синхронизируйте плейлисты и треки мгновенно</string>
     <string name="provider_yt_music_subtitle">Слушайте и импортируйте плейлисты</string>
-    <string name="provider_telegram_subtitle">Слушайте из каналов и чатов</string>
+
     <string name="provider_coming_soon">Скоро</string>
     <string name="share_card_style">Стиль карточки:</string>
     <string name="share_glass">Стекло</string>

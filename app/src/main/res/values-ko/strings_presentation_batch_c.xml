@@ -82,7 +82,7 @@
 
     <!-- Backfilled translations -->
     <string name="library_storage_filter_local">지역 전용</string>
-    <string name="library_storage_filter_telegram">텔레그램</string>
+
     <string name="library_storage_filter_youtube">유튜브</string>
     <string name="library_storage_filter_downloaded_only">다운로드됨</string>
     <string name="song_picker_filter_favorites">좋아요를 누른</string>

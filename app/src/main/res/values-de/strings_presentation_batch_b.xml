@@ -15,7 +15,7 @@
     <string name="presentation_batch_b_accounts_no_linked_body">Einen Anbieter verbinden, um ihn hier zu verwalten.</string>
     <string name="presentation_batch_b_accounts_connect_service">%1$s verbinden</string>
     <string name="presentation_batch_b_accounts_service_paren_coming_soon">%1$s (Bald verfügbar)</string>
-    <string name="presentation_batch_b_service_telegram">Telegram</string>
+
     <string name="presentation_batch_b_service_netease">NetEase</string>
 
     <!-- PlaylistDetailScreen -->

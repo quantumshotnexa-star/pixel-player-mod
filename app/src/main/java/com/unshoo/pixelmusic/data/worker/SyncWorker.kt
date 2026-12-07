@@ -30,12 +30,9 @@ import com.unshoo.pixelmusic.data.database.MusicDao
 import com.unshoo.pixelmusic.data.database.SongArtistCrossRef
 import com.unshoo.pixelmusic.data.database.SongEntity
 import com.unshoo.pixelmusic.data.database.SourceType
-import com.unshoo.pixelmusic.data.database.TelegramDao
-import com.unshoo.pixelmusic.data.database.TelegramSongEntity
 import com.unshoo.pixelmusic.data.database.FavoritesDao
 import com.unshoo.pixelmusic.data.database.FavoritesEntity
 import com.unshoo.pixelmusic.data.database.EngagementDao
-import com.unshoo.pixelmusic.data.database.resolveAlbumArtUri
 import com.unshoo.pixelmusic.data.database.serializeArtistRefs
 import com.unshoo.pixelmusic.data.model.ArtistRef
 import com.unshoo.pixelmusic.data.media.AudioMetadataReader
@@ -88,12 +85,10 @@ constructor(
         private val musicDao: MusicDao,
         private val userPreferencesRepository: UserPreferencesRepository,
         private val lyricsRepository: LyricsRepository,
-        private val telegramDao: TelegramDao,
         private val playlistPreferencesRepository: PlaylistPreferencesRepository,
         private val youtubeDatastoreRepository: com.unshoo.pixelmusic.data.remote.youtube.DatastoreRepository,
         private val favoritesDao: FavoritesDao,
         private val engagementDao: EngagementDao,
-        private val telegramRepository: com.unshoo.pixelmusic.data.telegram.TelegramRepository,
         private val youTubeLibrarySyncManager: YouTubeLibrarySyncManager
 ) : CoroutineWorker(appContext, workerParams) {
 
@@ -422,10 +417,9 @@ constructor(
                     // Sync cloud songs into the unified songs table.
                     // OPT #7: Guard each source to avoid opening Room transactions when
                     // the user hasn't configured that cloud provider.
-                    val hasTelegramChannels = telegramDao.getAllChannels().first().isNotEmpty()
                     val isYoutubeConnected = youtubeDatastoreRepository.cookies.first().toRawCookie().isNotEmpty()
-                    
-                    val needsActiveCloudSync = hasTelegramChannels || isYoutubeConnected
+
+                    val needsActiveCloudSync = isYoutubeConnected
 
                     if (needsActiveCloudSync) {
                         setProgress(
@@ -433,14 +427,6 @@ constructor(
                                 PROGRESS_PHASE to SyncProgress.SyncPhase.SYNCING_CLOUD.ordinal
                             )
                         )
-                    }
-
-                    if (hasTelegramChannels) {
-                        syncTelegramData { current, total ->
-                            reportProgressThrottled(current, total, SyncProgress.SyncPhase.SYNCING_TELEGRAM_ART.ordinal)
-                        }
-                    } else {
-                        Log.d(TAG, "Skipping Telegram sync — no channels configured.")
                     }
 
                     if (isYoutubeConnected && shouldSyncYoutube) {
@@ -1587,293 +1573,14 @@ constructor(
             musicDao.getAllSongIds().toSet()
         )
 
-        val hasTelegramChannels = telegramDao.getAllChannels().first().isNotEmpty()
         val isYoutubeConnected = youtubeDatastoreRepository.cookies.first().toRawCookie().isNotEmpty()
-        if (hasTelegramChannels || isYoutubeConnected) {
+        if (isYoutubeConnected) {
             setProgress(workDataOf(PROGRESS_PHASE to SyncProgress.SyncPhase.SYNCING_CLOUD.ordinal))
-        }
-        if (hasTelegramChannels) {
-            syncTelegramData { current, total ->
-                reportProgress(current, total, SyncProgress.SyncPhase.SYNCING_TELEGRAM_ART.ordinal)
-            }
         }
         if (isYoutubeConnected) {
             syncYoutubeData()
         }
         return musicDao.getSongCountOnce()
-    }
-
-    // Logic to sync Telegram songs into main DB with Unified Library Support
-    private suspend fun syncTelegramData(onArtProgress: suspend (Int, Int) -> Unit) {
-        Log.i(TAG, "Syncing Telegram songs to main database (Unified Mode)...")
-        try {
-            val rawTelegramSongs = telegramDao.getAllTelegramSongs().first()
-            val telegramSongs = rawTelegramSongs
-                .groupBy { "${it.title.lowercase().trim()}|${it.artist.lowercase().trim()}" }
-                .map { (_, group) ->
-                    group.maxWithOrNull(
-                        compareBy<TelegramSongEntity> { it.filePath.isNotEmpty() && java.io.File(it.filePath).exists() }
-                            .thenBy { it.dateAdded }
-                    ) ?: group.first()
-                }
-            val channels = telegramDao.getAllChannels().first().associateBy { it.chatId }
-            val existingUnifiedTelegramIds = musicDao.getAllTelegramSongIds()
-            
-            if (telegramSongs.isEmpty()) { 
-                if (existingUnifiedTelegramIds.isNotEmpty()) {
-                    musicDao.clearAllTelegramSongs()
-                }
-                Log.d(TAG, "No Telegram songs to sync.")
-                return 
-            }
-
-            // 1. Pre-load Local Data for Merging
-            val existingArtists = musicDao.getAllArtistsListRaw().associate { it.name.trim().lowercase() to it.id }
-            val existingAlbums = musicDao.getAllAlbumsList(emptyList(), false, 0).associate { "${it.title.trim().lowercase()}_${it.artistName.trim().lowercase()}" to it.id }
-            val existingArtistImageUrls = musicDao.getAllArtistsListRaw().associate { it.id to it.imageUrl }
-            val nextArtistId = AtomicLong((musicDao.getMaxArtistId() ?: 0L) + 1)
-            val delimiters = userPreferencesRepository.artistDelimitersFlow.first()
-            val wordDelims = userPreferencesRepository.artistWordDelimitersFlow.first()
-            val useOnlineAlbumArtForTelegram = userPreferencesRepository.telegramUseOnlineAlbumArtFlow.first()
-            val youtubeArtworkByKey = if (useOnlineAlbumArtForTelegram) {
-                musicDao.getSongsBySourceType(SourceType.YOUTUBE)
-                    .asSequence()
-                    .mapNotNull { song ->
-                        val key = telegramOnlineArtworkMatchKey(song.title, song.artistName)
-                        val art = song.albumArtUriString?.takeIf { it.isNotBlank() }
-                        if (key != null && art != null) key to art else null
-                    }
-                    .toMap()
-            } else {
-                emptyMap()
-            }
-
-            val songsToInsert = mutableListOf<SongEntity>()
-            val artistsToInsert = mutableMapOf<Long, ArtistEntity>() // Map to dedup by ID
-            val albumsToInsert = mutableMapOf<Long, AlbumEntity>()   // Map to dedup by ID
-            val crossRefsToInsert = mutableListOf<SongArtistCrossRef>()
-            
-            telegramSongs.forEach { tSong ->
-                val channelName = channels[tSong.chatId]?.title ?: "Telegram Stream"
-                // Synthetic negative ID for Song to check existence, but we want to merge metadata
-                // We use negative IDs for songs to definitively identify them as Telegram-sourced in the DB
-                // This prevents collision with MediaStore numeric IDs.
-                val songId = -(tSong.id.hashCode().toLong().absoluteValue)
-                val finalSongId = if (songId == 0L) -1L else songId
-                
-                // 2. Metadata Refinement (ID3 for Downloaded Files)
-                var realTitle = tSong.title
-                var realArtistName = tSong.artist
-                var realAlbumName = channelName
-                var realDateAdded = tSong.dateAdded
-                var realYear = 0
-                var realTrackNumber = 0
-                var realDiscNumber: Int? = null
-                var realAlbumArtist = "Telegram"
-                var realGenre: String? = null
-                var realLyrics: String? = null
-                var realDuration = tSong.duration
-                var realBitrate: Int? = null
-                var realSampleRate: Int? = null
-                var resolvedAlbumArtUri = tSong.resolveAlbumArtUri()
-                
-                val file = java.io.File(tSong.filePath)
-                if (tSong.filePath.isNotEmpty() && file.exists()) {
-                     try {
-                        AudioMetadataReader.read(file, readArtwork = false)?.let { meta ->
-                            if (!meta.title.isNullOrBlank()) realTitle = meta.title
-                            if (!meta.artist.isNullOrBlank()) realArtistName = meta.artist
-                            if (!meta.album.isNullOrBlank()) realAlbumName = meta.album
-                            if (!meta.albumArtist.isNullOrBlank()) {
-                                realAlbumArtist = meta.albumArtist
-                            } else if (!realArtistName.isBlank()) {
-                                realAlbumArtist = realArtistName
-                            }
-                            if (!meta.genre.isNullOrBlank()) realGenre = meta.genre
-                            if (!meta.lyrics.isNullOrBlank()) realLyrics = meta.lyrics
-                            if (meta.trackNumber != null) realTrackNumber = meta.trackNumber
-                            if (meta.discNumber != null) realDiscNumber = meta.discNumber
-                            if (meta.year != null) realYear = meta.year
-                            if (meta.durationMs != null && meta.durationMs > 0L) realDuration = meta.durationMs
-                            if (meta.bitrate != null && meta.bitrate > 0) realBitrate = meta.bitrate
-                            if (meta.sampleRate != null && meta.sampleRate > 0) realSampleRate = meta.sampleRate
-                        }
-                        resolvedAlbumArtUri = tSong.resolveAlbumArtUri()
-                    } catch (e: Exception) {
-                        // Ignore read errors, fall back to TdApi metadata
-                    }
-                }
-                
-                if (useOnlineAlbumArtForTelegram) {
-                    telegramOnlineArtworkMatchKey(realTitle, realArtistName)
-                        ?.let(youtubeArtworkByKey::get)
-                        ?.let { onlineArt -> resolvedAlbumArtUri = onlineArt }
-                }
-
-                // 3. Multi-Artist Processing
-                val rawArtistName = if (realArtistName.isBlank()) "Unknown Artist" else realArtistName
-                val splitArtists = rawArtistName.splitArtistsByDelimiters(delimiters, wordDelims)
-                
-                // Process Primary Artist (First in list)
-                val primaryArtistName = splitArtists.firstOrNull()?.trim() ?: "Unknown Artist"
-                
-                var primaryArtistId = -1L
-                
-                splitArtists.forEachIndexed { index, individualArtistName ->
-                    val cleanName = individualArtistName.trim()
-                    val lowerName = cleanName.lowercase()
-                    
-                    // Check if artist exists locally (Merge logic)
-                    val existingId = existingArtists[lowerName]
-                    
-                    val finalArtistId = if (existingId != null) {
-                        existingId // Use Positive MediaStore ID
-                    } else {
-                        // Generate consistent negative ID for Telegram-only artist
-                        val synthId = -(cleanName.hashCode().toLong().absoluteValue)
-                        if (synthId == 0L) -1L else synthId
-                    }
-
-                    if (index == 0) primaryArtistId = finalArtistId
-
-                    // Add to Artist Insert Map
-                    if (!artistsToInsert.containsKey(finalArtistId)) {
-                        artistsToInsert[finalArtistId] = ArtistEntity(
-                            id = finalArtistId,
-                            name = cleanName,
-                            trackCount = 0, // Will be recalculated by Room or logic
-                            imageUrl = existingArtistImageUrls[finalArtistId] // Keep existing image if merging
-                        )
-                    }
-
-                    // Add Cross Ref
-                    crossRefsToInsert.add(SongArtistCrossRef(
-                        songId = finalSongId,
-                        artistId = finalArtistId,
-                        isPrimary = (index == 0)
-                    ))
-                }
-
-                // 4. Album Logic
-                // Try to match existing album by Name + Album Artist
-                val albumKey = "${realAlbumName.trim().lowercase()}_${realAlbumArtist.trim().lowercase()}"
-                val existingAlbumId = existingAlbums[albumKey]
-                
-                val finalAlbumId = if (existingAlbumId != null) {
-                    existingAlbumId // Merge with local album
-                } else {
-                    // Synthetic negative ID
-                    val synthId = -(realAlbumName.hashCode().toLong().absoluteValue)
-                    if (synthId == 0L) -1L else synthId
-                }
-                
-                if (!albumsToInsert.containsKey(finalAlbumId)) {
-                     albumsToInsert[finalAlbumId] = AlbumEntity(
-                        id = finalAlbumId,
-                        title = realAlbumName,
-                        artistName = realAlbumArtist, 
-                        artistId = primaryArtistId, // Link to primary song artist (or album artist if we resolved it properly)
-                        songCount = 0,
-                        dateAdded = realDateAdded,
-                        year = realYear,
-                        albumArtUriString = resolvedAlbumArtUri
-                    )
-                }
-
-                // 5. Build Final Song Entity
-                // Build artists JSON from the split artists and their resolved IDs
-                val telegramArtistRefs = splitArtists.mapIndexed { idx, name ->
-                    val cleanName = name.trim()
-                    val lowerName = cleanName.lowercase()
-                    val artId = existingArtists[lowerName]
-                        ?: artistsToInsert.values.find { it.name.equals(cleanName, ignoreCase = true) }?.id
-                        ?: 0L
-                    ArtistRef(id = artId, name = cleanName, isPrimary = idx == 0)
-                }.filter { it.name.isNotEmpty() }
-
-                val songEntity = SongEntity(
-                    id = finalSongId,
-                    title = realTitle,
-                    artistName = rawArtistName, // Store full string for display
-                    artistId = primaryArtistId,
-                    albumName = realAlbumName,
-                    albumId = finalAlbumId,
-                    albumArtist = realAlbumArtist,
-                    duration = realDuration,
-                    contentUriString = "telegram://${tSong.chatId}/${tSong.messageId}",
-                    albumArtUriString = resolvedAlbumArtUri,
-                    filePath = tSong.filePath,
-                    parentDirectoryPath = File(tSong.filePath).parent ?: "/Telegram/$channelName",
-                    dateAdded = tSong.dateAdded,
-                    genre = realGenre,
-                    trackNumber = realTrackNumber,
-                    discNumber = realDiscNumber,
-                    year = realYear,
-                    isFavorite = false,
-                    lyrics = realLyrics,
-                    mimeType = tSong.mimeType,
-                    bitrate = realBitrate,
-                    sampleRate = realSampleRate,
-                    telegramChatId = tSong.chatId,
-                    telegramFileId = tSong.fileId,
-                    artistsJson = serializeArtistRefs(telegramArtistRefs),
-                    sourceType = SourceType.TELEGRAM
-                )
-                songsToInsert.add(songEntity)
-            }
-            
-            // Calculate song counts for the albums we are inserting
-            val albumCounts = songsToInsert.groupingBy { it.albumId }.eachCount()
-
-            val finalAlbums = albumsToInsert.values.map { album ->
-                album.copy(songCount = albumCounts[album.id] ?: 0)
-            }
-            val syncedTelegramSongIds = songsToInsert.map { it.id }.toHashSet()
-            val deletedUnifiedSongIds = existingUnifiedTelegramIds.filterNot { it in syncedTelegramSongIds }
-
-            // Upsert into MusicDao
-            musicDao.incrementalSyncMusicData(
-                songs = songsToInsert,
-                albums = finalAlbums,
-                artists = artistsToInsert.values.toList(),
-                crossRefs = crossRefsToInsert,
-                deletedSongIds = deletedUnifiedSongIds
-            )
-            
-            // 6. Artwork Warmup with Progress
-            // BUGFIX: this used to walk EVERY Telegram song on every run and report per-song
-            // progress, so re-syncing an already-added channel showed a "1 / 1993" progress
-            // dialog. Only songs that are new to the unified library need warming (existing ones
-            // were warmed when first added, and the channel sync already warms in the background).
-            val existingIdSet = existingUnifiedTelegramIds.toHashSet()
-            val artTargets = songsToInsert.asSequence()
-                .filter { it.id !in existingIdSet }
-                .mapNotNull { entity ->
-                    val parts = entity.contentUriString.removePrefix("telegram://").split('/')
-                    val chatId = parts.getOrNull(0)?.toLongOrNull()
-                    val messageId = parts.getOrNull(1)?.toLongOrNull()
-                    if (chatId != null && messageId != null) chatId to messageId else null
-                }
-                .distinct()
-                .toList()
-
-            val totalArt = artTargets.size
-            if (totalArt > 0) Log.i(TAG, "Warming up artwork for $totalArt new Telegram songs...")
-            artTargets.forEachIndexed { index, (chatId, messageId) ->
-                try {
-                    telegramRepository.warmUpArtwork(chatId, messageId)
-                } catch (e: Exception) {
-                    if (e is kotlinx.coroutines.CancellationException) throw e
-                    // Ignore non-fatal errors
-                }
-                onArtProgress(index + 1, totalArt)
-                if (index % 10 == 0) yield()
-            }
-            
-            Log.i(TAG, "Synced ${songsToInsert.size} Telegram songs and processed $totalArt artworks.")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to sync Telegram data", e)
-        }
     }
 
     private suspend fun syncYoutubeData() {
@@ -2291,13 +1998,6 @@ constructor(
         } catch (e: Exception) {
             Log.e(TAG, "Failed to sync YouTube data", e)
         }
-    }
-
-    private fun telegramOnlineArtworkMatchKey(title: String, artist: String): String? {
-        val normalizedTitle = title.normalizeMetadataTextOrEmpty().lowercase().trim()
-        val normalizedArtist = artist.normalizeMetadataTextOrEmpty().lowercase().trim()
-        if (normalizedTitle.isBlank() || normalizedArtist.isBlank()) return null
-        return "$normalizedTitle|$normalizedArtist"
     }
 
     private fun parseYoutubeArtistNames(rawArtist: String): List<String> {

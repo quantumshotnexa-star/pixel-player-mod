@@ -191,7 +191,7 @@
     <string name="about_signal_community_first">Fellesskapet først</string>
     <string name="about_signal_material3">Material 3</string>
     <string name="cd_open_github_profile">Åpne GitHub-profil</string>
-    <string name="cd_open_telegram">Åpne Telegram</string>
+
     <string name="cd_contributor_avatar">Avatar for %1$s</string>
     <string name="cd_contributor_icon">Ikon for %1$s</string>
 
@@ -376,7 +376,7 @@
     <string name="quick_import_title">Hurtigimport</string>
     <string name="quick_import_desc">Synkroniser spillelister og sanger umiddelbart</string>
     <string name="provider_yt_music_subtitle">Strøm og importer spillelister</string>
-    <string name="provider_telegram_subtitle">Strøm fra kanaler og chatter</string>
+
     <string name="provider_coming_soon">Kommer snart</string>
     <string name="share_card_style">Kortstil:</string>
     <string name="share_glass">Glass</string>

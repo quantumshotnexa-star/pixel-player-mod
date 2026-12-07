@@ -159,17 +159,17 @@
     <string name="presentation_batch_f_unknown_short">\?</string>
 
     <!-- Telegram login -->
-    <string name="presentation_batch_f_telegram_login_title">Вход в Telegram</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">Вы редактируете номер. Повторная отправка кода заменит предыдущий.</string>
+
+
     <string name="presentation_batch_f_working">Работаем…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Инициализация Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">Выход из системы…</string>
-    <string name="presentation_batch_f_telegram_status_closing">Закрытие сессии…</string>
-    <string name="presentation_batch_f_telegram_status_closed">Сессия закрыта. Откройте вход снова.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">Подготовка сессии Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">Ожидание ответа от Telegram…</string>
-    <string name="presentation_batch_f_connect_telegram">Подключить Telegram</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">Вход с обработкой ошибок, контролем таймаутов и правкой шагов.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">Номер телефона</string>
     <string name="presentation_batch_f_phone_number_subtitle">Введите ваш номер. Вы сможете отредактировать его позже.</string>
     <string name="presentation_batch_f_phone_number_hint">Номер телефона</string>
@@ -190,7 +190,7 @@
     <string name="presentation_batch_f_please_wait">Пожалуйста, подождите…</string>
 
     <!-- Telegram dashboard -->
-    <string name="presentation_batch_f_telegram_channels_title">Каналы Telegram</string>
+
     <string name="presentation_batch_f_add_channel_fab">Добавить канал</string>
     <string name="presentation_batch_f_public_channel_fallback">Публичный канал Telegram</string>
     <string name="presentation_batch_f_syncing">Синхронизация</string>
@@ -200,7 +200,7 @@
     <string name="presentation_batch_f_cd_channel_options">Параметры канала</string>
     <string name="presentation_batch_f_topics_heading">Темы</string>
     <string name="presentation_batch_f_syncing_channel">Синхронизация канала</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Обновление песен из Telegram</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">Загрузить свежие песни из этого канала</string>
     <string name="presentation_batch_f_remove_channel">Удалить канал</string>
     <string name="presentation_batch_f_remove_channel_subtitle">Прекратить синхронизацию и удалить кэш</string>

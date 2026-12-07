@@ -15,7 +15,6 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.unshoo.pixelmusic.data.preferences.UserPreferencesRepository
 import com.unshoo.pixelmusic.data.repository.ArtistImageRepository
-import com.unshoo.pixelmusic.data.telegram.TelegramRepository
 import com.unshoo.pixelmusic.presentation.viewmodel.LibraryStateHolder
 import com.unshoo.pixelmusic.presentation.viewmodel.ThemeStateHolder
 import com.unshoo.pixelmusic.utils.AlbumArtCacheManager
@@ -46,9 +45,6 @@ class PixelMusicApplication : Application(), ImageLoaderFactory, Configuration.P
     @Inject
     lateinit var imageLoader: dagger.Lazy<ImageLoader>
 
-    @Inject
-    lateinit var telegramCoilFetcherFactory: dagger.Lazy<com.unshoo.pixelmusic.data.image.TelegramCoilFetcher.Factory>
-
 
 
     @Inject
@@ -59,9 +55,6 @@ class PixelMusicApplication : Application(), ImageLoaderFactory, Configuration.P
 
     @Inject
     lateinit var artistImageRepository: dagger.Lazy<ArtistImageRepository>
-
-    @Inject
-    lateinit var telegramRepository: dagger.Lazy<TelegramRepository>
 
     @Inject
     lateinit var libraryStateHolder: dagger.Lazy<LibraryStateHolder>
@@ -351,7 +344,6 @@ class PixelMusicApplication : Application(), ImageLoaderFactory, Configuration.P
                     .diskCache(base.diskCache)
                     .components {
                         add(localArtworkCoilFetcherFactory.get())
-                        add(telegramCoilFetcherFactory.get())
                         if (android.os.Build.VERSION.SDK_INT >= 28) {
                             add(coil.decode.ImageDecoderDecoder.Factory())
                         } else {
@@ -383,7 +375,6 @@ class PixelMusicApplication : Application(), ImageLoaderFactory, Configuration.P
         // Tier 2: Moderate pressure
         if ((isRunning && level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) || (isBackground && level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE)) {
             artistImageRepository.get().clearCache()
-            telegramRepository.get().clearMemoryCache()
             MediaMetadataRetrieverPool.clear()
         }
 

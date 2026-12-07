@@ -11,7 +11,6 @@ import com.unshoo.pixelmusic.data.model.Artist
 import com.unshoo.pixelmusic.data.model.Song
 import com.unshoo.pixelmusic.data.remote.youtube.YoutubeHelper
 import com.unshoo.pixelmusic.data.repository.MusicRepository
-import com.unshoo.pixelmusic.data.telegram.TelegramRepository
 import com.unshoo.pixelmusic.utils.AudioMeta
 import com.unshoo.pixelmusic.utils.AudioMetaUtils
 import unshoo.ianshulyadav.pixelmusic.innertube.YouTube
@@ -36,7 +35,6 @@ class SongInfoBottomSheetViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val musicDao: MusicDao,
     private val musicRepository: MusicRepository,
-    private val telegramRepository: TelegramRepository,
     private val downloadRepository: com.unshoo.pixelmusic.data.remote.youtube.DownloadRepository,
     private val userPreferencesRepository: com.unshoo.pixelmusic.data.preferences.UserPreferencesRepository,
     private val offlineTrackDao: com.unshoo.pixelmusic.data.database.OfflineTrackDao,
@@ -308,20 +306,11 @@ class SongInfoBottomSheetViewModel @Inject constructor(
         _isSongDownloaded.value = false
         _isSongDownloading.value = false
 
-        val youtubeId = song.youtubeId
-        val telegramFileId = song.telegramFileId
-        if (youtubeId == null && telegramFileId == null) {
-            return
-        }
+        val youtubeId = song.youtubeId ?: return
 
         downloadJob?.cancel()
         downloadJob = viewModelScope.launch {
             // Initial check
-            if (telegramFileId != null) {
-                _isSongDownloaded.value = telegramRepository.isFileCached(telegramFileId)
-                return@launch
-            }
-            if (youtubeId == null) return@launch
             _isSongDownloaded.value = downloadRepository.isSongDownloaded(youtubeId)
 
             // Observe the work manager flow for this song
@@ -543,16 +532,6 @@ class SongInfoBottomSheetViewModel @Inject constructor(
         }
     }
 
-    fun downloadTelegramSong(song: Song) {
-        val fileId = song.telegramFileId ?: return
-        viewModelScope.launch {
-            _isSongDownloading.value = true
-            val path = runCatching { telegramRepository.downloadFileAwait(fileId, priority = 16) }.getOrNull()
-            _isSongDownloaded.value = !path.isNullOrBlank()
-            _isSongDownloading.value = false
-        }
-    }
-
     fun cancelYoutubeSongDownload(song: Song) {
         val youtubeId = song.youtubeId ?: return
         downloadRepository.cancelSongDownload(youtubeId)
@@ -561,7 +540,6 @@ class SongInfoBottomSheetViewModel @Inject constructor(
 
     private fun getCloudProviderLabel(contentUriString: String): String? {
         return when {
-            contentUriString.startsWith("telegram://") -> "Telegram"
             contentUriString.startsWith("gdrive://") -> "Google Drive"
             contentUriString.startsWith("netease://") -> "NetEase Cloud Music"
             contentUriString.startsWith("qqmusic://") -> "QQ Music"

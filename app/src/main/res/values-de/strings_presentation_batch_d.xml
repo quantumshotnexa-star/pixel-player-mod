@@ -9,17 +9,17 @@
     <string name="presentation_batch_d_sort_by">Sortieren nach</string>
     <string name="presentation_batch_d_view_section_cloud">Cloud</string>
     <string name="presentation_batch_d_view_section_view">Ansicht</string>
-    <string name="presentation_batch_d_telegram_cloud_channels">Telegram Cloud-Kanäle</string>
+
     <string name="presentation_batch_d_playlist_view">Playlist-Ansicht</string>
     <string name="presentation_batch_d_view_grid">Raster</string>
     <string name="presentation_batch_d_view_list">Liste</string>
     <string name="presentation_batch_d_storage_internal">Intern</string>
     <string name="presentation_batch_d_storage_sd_card">SD-Karte</string>
     <string name="presentation_batch_d_sd_card_unavailable">SD-Karte ist gerade nicht verfügbar.</string>
-    <string name="presentation_batch_d_topics_display">Themen-Anzeige</string>
-    <string name="presentation_batch_d_topic_mode_channels">Kanäle</string>
-    <string name="presentation_batch_d_topic_mode_topics">Themen</string>
-    <string name="presentation_batch_d_topic_mode_both">Beides</string>
+
+
+
+
     <string name="presentation_batch_d_cloud_sources_heading">Cloud</string>
     <string name="presentation_batch_d_cloud_only">Nur Cloud</string>
     <string name="presentation_batch_d_generating_ai_metadata">Metadaten werden mit KI generiert…</string>

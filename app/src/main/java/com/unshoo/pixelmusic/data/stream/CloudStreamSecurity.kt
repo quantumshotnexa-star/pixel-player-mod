@@ -34,8 +34,6 @@ object CloudStreamSecurity {
         val isSuffixRange: Boolean = false
     )
 
-    fun validateTelegramFileId(fileId: Int): Boolean = fileId > 0
-
     fun validateNeteaseSongId(songId: Long): Boolean = songId > 0L
 
     fun validateGDriveFileId(fileId: String): Boolean = GDRIVE_FILE_ID_REGEX.matches(fileId)

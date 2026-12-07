@@ -191,7 +191,7 @@
     <string name="about_signal_community_first">Priorité à la communauté</string>
     <string name="about_signal_material3">Material 3 expressif</string>
     <string name="cd_open_github_profile">Ouvrir le profil GitHub</string>
-    <string name="cd_open_telegram">Ouvrir Telegram</string>
+
     <string name="cd_contributor_avatar">Avatar de %1$s</string>
     <string name="cd_contributor_icon">Icône de %1$s</string>
 
@@ -376,7 +376,7 @@
     <string name="quick_import_title">Import rapide</string>
     <string name="quick_import_desc">Synchronisez playlists et morceaux instantanément</string>
     <string name="provider_yt_music_subtitle">Diffusez et importez des playlists</string>
-    <string name="provider_telegram_subtitle">Diffusez depuis des canaux et discussions</string>
+
     <string name="provider_coming_soon">Bientôt disponible</string>
     <string name="share_card_style">Style de carte :</string>
     <string name="share_glass">Verre</string>

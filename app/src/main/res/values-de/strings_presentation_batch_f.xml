@@ -159,17 +159,17 @@
     <string name="presentation_batch_f_unknown_short">\?</string>
 
     <!-- Telegram login -->
-    <string name="presentation_batch_f_telegram_login_title">Telegram-Login</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">Nummer wird bearbeitet – neuer Code ersetzt den vorherigen.</string>
+
+
     <string name="presentation_batch_f_working">Wird bearbeitet…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Telegram wird initialisiert…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">Abmelden…</string>
-    <string name="presentation_batch_f_telegram_status_closing">Sitzung wird geschlossen…</string>
-    <string name="presentation_batch_f_telegram_status_closed">Sitzung geschlossen. Login erneut öffnen, um fortzufahren.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">Sichere Telegram-Sitzung wird vorbereitet…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">Warte auf Telegram-Antwort…</string>
-    <string name="presentation_batch_f_connect_telegram">Telegram verbinden</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">Robuster Login mit Timeout-Kontrolle und editierbaren Schritten.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">Telefonnummer</string>
     <string name="presentation_batch_f_phone_number_subtitle">Deine Telegram-Nummer – lässt sich später noch ändern.</string>
     <string name="presentation_batch_f_phone_number_hint">Telefonnummer</string>
@@ -190,7 +190,7 @@
     <string name="presentation_batch_f_please_wait">Bitte warten…</string>
 
     <!-- Telegram dashboard -->
-    <string name="presentation_batch_f_telegram_channels_title">Telegram-Kanäle</string>
+
     <string name="presentation_batch_f_add_channel_fab">Kanal hinzufügen</string>
     <string name="presentation_batch_f_public_channel_fallback">Öffentlicher Telegram-Kanal</string>
     <string name="presentation_batch_f_syncing">Synchronisiert</string>
@@ -200,7 +200,7 @@
     <string name="presentation_batch_f_cd_channel_options">Kanal-Optionen</string>
     <string name="presentation_batch_f_topics_heading">Themen</string>
     <string name="presentation_batch_f_syncing_channel">Kanal wird synchronisiert</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Songs von Telegram werden aktualisiert</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">Neueste Songs aus diesem Kanal abrufen</string>
     <string name="presentation_batch_f_remove_channel">Kanal entfernen</string>
     <string name="presentation_batch_f_remove_channel_subtitle">Sync stoppen und gecachte Songs entfernen</string>

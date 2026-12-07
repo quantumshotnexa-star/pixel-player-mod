@@ -193,7 +193,7 @@
     <string name="about_signal_community_first">Community-first</string>
     <string name="about_signal_material3">Material 3 expressive</string>
     <string name="cd_open_github_profile">Buka profil GitHub</string>
-    <string name="cd_open_telegram">Buka Telegram</string>
+
     <string name="cd_contributor_avatar">Avatar %1$s</string>
     <string name="cd_contributor_icon">Ikon %1$s</string>
 
@@ -374,7 +374,7 @@
     <string name="quick_import_title">Impor Cepat</string>
     <string name="quick_import_desc">Sinkronkan daftar putar &amp; lagu secara instan</string>
     <string name="provider_yt_music_subtitle">Streaming dan impor daftar putar</string>
-    <string name="provider_telegram_subtitle">Streaming dari saluran &amp; obrolan</string>
+
     <string name="provider_coming_soon">Segera hadir</string>
     <string name="share_card_style">Gaya Kartu:</string>
     <string name="share_glass">Kaca</string>

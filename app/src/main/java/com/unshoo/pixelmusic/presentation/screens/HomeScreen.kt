@@ -125,7 +125,6 @@ import com.unshoo.pixelmusic.presentation.model.mapRecentlyPlayedSongs
 import com.unshoo.pixelmusic.presentation.components.subcomps.PlayingEqIcon
 import com.unshoo.pixelmusic.presentation.navigation.Screen
 import com.unshoo.pixelmusic.presentation.components.StreamingProviderSheet
-import com.unshoo.pixelmusic.presentation.telegram.auth.TelegramLoginActivity
 import com.unshoo.pixelmusic.presentation.viewmodel.ExploreViewModel
 import com.unshoo.pixelmusic.presentation.viewmodel.LibraryViewModel
 import com.unshoo.pixelmusic.presentation.viewmodel.PlayerViewModel
@@ -470,9 +469,6 @@ fun HomeScreen(
                         },
                         onBetaClick = {
                             showBetaInfoBottomSheet = true
-                        },
-                        onTelegramClick = {
-                             showStreamingProviderSheet = true
                         },
                         onMenuClick = {
                             // onOpenSidebar() // Disabled

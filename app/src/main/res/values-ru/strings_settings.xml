@@ -396,8 +396,8 @@
     <string name="setcat_avoid_repetitive_songs_desc">Отфильтровывайте недавно воспроизведенные или часто меняющиеся треки из динамической очереди.</string>
     <string name="setcat_deduplicate_queue_title">Дедупликация записей очереди</string>
     <string name="setcat_deduplicate_queue_desc">Удалять дубликаты в очереди из локального хранилища, Telegram и YouTube.</string>
-    <string name="setcat_prefer_telegram_alternative_title">Предпочитаю альтернативы (локальные и Telegram)</string>
-    <string name="setcat_prefer_telegram_alternative_desc">Сначала воспроизводить локальный трек, затем Telegram, иначе YouTube.</string>
+
+
     <string name="listenbrainz_integration">Интеграция ListenBrainz</string>
     <string name="listenbrainz_not_logged_in">Не авторизован</string>
     <string name="listenbrainz_action_login">Войти</string>
@@ -414,8 +414,8 @@
     <string name="listenbrainz_login_success">Авторизован успешно!</string>
     <string name="listenbrainz_logged_in_as">Выполнен вход как %1$s</string>
     <string name="listenbrainz_login_dialog_title">Ссылка на аккаунт ListenBrainz</string>
-    <string name="setcat_telegram_artwork_title">Обложки из сети для треков Telegram</string>
-    <string name="setcat_telegram_artwork_desc">Искать совпадения треков Telegram в YouTube Music для обложек высокого качества.</string>
+
+
     <string name="setcat_playback_client_title">Клиент воспроизведения</string>
     <string name="setcat_playback_client_desc">Выберите клиент. Android VR быстрее; Web Client использует YouTube Music.</string>
     <string name="setcat_playback_client_android_vr">Android VR (По умолчанию)</string>

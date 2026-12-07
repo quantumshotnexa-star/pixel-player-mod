@@ -9,17 +9,17 @@
     <string name="presentation_batch_d_sort_by">Sorter etter</string>
     <string name="presentation_batch_d_view_section_cloud">Sky</string>
     <string name="presentation_batch_d_view_section_view">Visning</string>
-    <string name="presentation_batch_d_telegram_cloud_channels">Telegram-skykanaler</string>
+
     <string name="presentation_batch_d_playlist_view">Spillelistevisning</string>
     <string name="presentation_batch_d_view_grid">Rutenett</string>
     <string name="presentation_batch_d_view_list">Liste</string>
     <string name="presentation_batch_d_storage_internal">Intern</string>
     <string name="presentation_batch_d_storage_sd_card">SD-kort</string>
     <string name="presentation_batch_d_sd_card_unavailable">SD-kort er ikke tilgjengelig akkurat nå.</string>
-    <string name="presentation_batch_d_topics_display">Emnevisning</string>
-    <string name="presentation_batch_d_topic_mode_channels">Kanaler</string>
-    <string name="presentation_batch_d_topic_mode_topics">Emner</string>
-    <string name="presentation_batch_d_topic_mode_both">Begge</string>
+
+
+
+
     <string name="presentation_batch_d_cloud_sources_heading">Sky</string>
     <string name="presentation_batch_d_cloud_only">Kun sky</string>
     <string name="presentation_batch_d_generating_ai_metadata">Genererer metadata med AI…</string>

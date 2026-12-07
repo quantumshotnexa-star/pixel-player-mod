@@ -191,7 +191,7 @@
     <string name="about_signal_community_first">커뮤니티 중심</string>
     <string name="about_signal_material3">Material 3 디자인</string>
     <string name="cd_open_github_profile">GitHub 프로필 열기</string>
-    <string name="cd_open_telegram">Telegram 열기</string>
+
     <string name="cd_contributor_avatar">%1$s 아바타</string>
     <string name="cd_contributor_icon">%1$s 아이콘</string>
 
@@ -376,7 +376,7 @@
     <string name="quick_import_title">빠른 가져오기</string>
     <string name="quick_import_desc">재생목록과 노래를 즉시 동기화하세요</string>
     <string name="provider_yt_music_subtitle">재생목록 스트리밍 및 가져오기</string>
-    <string name="provider_telegram_subtitle">채널 및 채팅에서 스트리밍</string>
+
     <string name="provider_coming_soon">출시 예정</string>
     <string name="share_card_style">카드 스타일:</string>
     <string name="share_glass">글래스</string>

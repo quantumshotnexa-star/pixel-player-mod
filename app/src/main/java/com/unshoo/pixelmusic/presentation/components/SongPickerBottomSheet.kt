@@ -180,7 +180,6 @@ fun SongPickerContent(
                     val tabs = listOf(
                         StorageFilter.ALL to R.string.library_storage_filter_all_songs,
                         StorageFilter.LOCAL to R.string.library_storage_filter_local,
-                        StorageFilter.TELEGRAM to R.string.library_storage_filter_telegram,
                         StorageFilter.YOUTUBE to R.string.library_storage_filter_youtube
                     )
                     val selectedTabIndex = tabs.indexOfFirst { it.first == storageFilter }.coerceAtLeast(0)
@@ -208,13 +207,6 @@ fun SongPickerContent(
                                     StorageFilter.LOCAL -> {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_phonef),
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                    StorageFilter.TELEGRAM -> {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.telegram),
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -328,7 +320,6 @@ fun SongPickerSelectionPane(
             .map { songs ->
                 val filtered = when (storageFilter) {
                     StorageFilter.LOCAL -> songs.filter { it.isLocal }
-                    StorageFilter.TELEGRAM -> songs.filter { it.isTelegram }
                     StorageFilter.YOUTUBE -> songs.filter { it.isYouTube }
                     else -> songs
                 }
@@ -739,12 +730,12 @@ fun SongPickerEmptyState(
         LibraryTabId.LIKED -> when (storageFilter) {
             StorageFilter.ALL -> Triple(R.drawable.round_favorite_24, R.string.lib_empty_liked_all_title, R.string.lib_empty_liked_all_subtitle)
             StorageFilter.LOCAL -> Triple(R.drawable.round_favorite_24, R.string.lib_empty_liked_offline_title, R.string.lib_empty_liked_offline_subtitle)
-            StorageFilter.TELEGRAM, StorageFilter.YOUTUBE, StorageFilter.ONLINE -> Triple(R.drawable.round_favorite_24, R.string.lib_empty_liked_online_title, R.string.lib_empty_liked_online_subtitle)
+            StorageFilter.YOUTUBE, StorageFilter.ONLINE -> Triple(R.drawable.round_favorite_24, R.string.lib_empty_liked_online_title, R.string.lib_empty_liked_online_subtitle)
         }
         else -> when (storageFilter) {
             StorageFilter.ALL -> Triple(R.drawable.rounded_music_off_24, R.string.lib_empty_songs_all_title, R.string.lib_empty_songs_all_subtitle)
             StorageFilter.LOCAL -> Triple(R.drawable.rounded_music_off_24, R.string.lib_empty_songs_offline_title, R.string.lib_empty_songs_offline_subtitle)
-            StorageFilter.TELEGRAM, StorageFilter.YOUTUBE, StorageFilter.ONLINE -> Triple(R.drawable.rounded_music_off_24, R.string.lib_empty_songs_online_title, R.string.lib_empty_songs_online_subtitle)
+            StorageFilter.YOUTUBE, StorageFilter.ONLINE -> Triple(R.drawable.rounded_music_off_24, R.string.lib_empty_songs_online_title, R.string.lib_empty_songs_online_subtitle)
         }
     }
 

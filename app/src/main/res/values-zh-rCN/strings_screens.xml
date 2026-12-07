@@ -191,7 +191,7 @@
     <string name="about_signal_community_first">社区优先</string>
     <string name="about_signal_material3">Material 3 表现力设计</string>
     <string name="cd_open_github_profile">打开 GitHub 个人主页</string>
-    <string name="cd_open_telegram">打开 Telegram</string>
+
     <string name="cd_contributor_avatar">%1$s 的头像</string>
     <string name="cd_contributor_icon">%1$s 的图标</string>
 
@@ -376,7 +376,7 @@
     <string name="quick_import_title">快捷导入</string>
     <string name="quick_import_desc">即时同步播放列表和歌曲</string>
     <string name="provider_yt_music_subtitle">流式传输与导入播放列表</string>
-    <string name="provider_telegram_subtitle">从频道和聊天中流式传输</string>
+
     <string name="provider_coming_soon">即将推出</string>
     <string name="share_card_style">卡片样式：</string>
     <string name="share_glass">毛玻璃</string>

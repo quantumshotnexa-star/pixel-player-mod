@@ -9,17 +9,17 @@
     <string name="presentation_batch_d_sort_by">Urutkan berdasarkan</string>
     <string name="presentation_batch_d_view_section_cloud">Cloud</string>
     <string name="presentation_batch_d_view_section_view">Tampilan</string>
-    <string name="presentation_batch_d_telegram_cloud_channels">Saluran Cloud Telegram</string>
+
     <string name="presentation_batch_d_playlist_view">Tampilan Playlist</string>
     <string name="presentation_batch_d_view_grid">Grid</string>
     <string name="presentation_batch_d_view_list">List</string>
     <string name="presentation_batch_d_storage_internal">Internal</string>
     <string name="presentation_batch_d_storage_sd_card">Kartu SD</string>
     <string name="presentation_batch_d_sd_card_unavailable">Kartu SD tidak tersedia saat ini.</string>
-    <string name="presentation_batch_d_topics_display">Tampilan Topik</string>
-    <string name="presentation_batch_d_topic_mode_channels">Saluran</string>
-    <string name="presentation_batch_d_topic_mode_topics">Topik</string>
-    <string name="presentation_batch_d_topic_mode_both">Keduanya</string>
+
+
+
+
     <string name="presentation_batch_d_cloud_sources_heading">Cloud</string>
     <string name="presentation_batch_d_cloud_only">Hanya Cloud</string>
     <string name="presentation_batch_d_generating_ai_metadata">Menghasilkan metadata dengan AI…</string>

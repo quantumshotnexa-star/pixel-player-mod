@@ -179,7 +179,7 @@ Mix</string>
     <string name="about_signal_community_first">Comunidade em primeiro lugar</string>
     <string name="about_signal_material3">Material 3 expressivo</string>
     <string name="cd_open_github_profile">Abra o perfil do GitHub</string>
-    <string name="cd_open_telegram">Abrir Telegrama</string>
+
     <string name="cd_contributor_avatar">Avatar de %1$s</string>
     <string name="cd_contributor_icon">Ícone de %1$s</string>
     <string name="screen_subsonic_dashboard_title">Subsônico</string>
@@ -357,7 +357,7 @@ Mix</string>
     <string name="quick_import_title">Importação Rápida</string>
     <string name="quick_import_desc">Sincronize playlists e músicas instantaneamente</string>
     <string name="provider_yt_music_subtitle">Transmita e importe playlists</string>
-    <string name="provider_telegram_subtitle">Transmita de canais e conversas</string>
+
     <string name="provider_coming_soon">Em breve</string>
     <string name="share_card_style">Estilo do Cartão:</string>
     <string name="share_glass">Vidro</string>

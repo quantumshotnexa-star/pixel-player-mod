@@ -9,17 +9,17 @@
     <string name="presentation_batch_d_sort_by">排序方式</string>
     <string name="presentation_batch_d_view_section_cloud">云端</string>
     <string name="presentation_batch_d_view_section_view">视图</string>
-    <string name="presentation_batch_d_telegram_cloud_channels">Telegram 云端频道</string>
+
     <string name="presentation_batch_d_playlist_view">播放列表视图</string>
     <string name="presentation_batch_d_view_grid">网格</string>
     <string name="presentation_batch_d_view_list">列表</string>
     <string name="presentation_batch_d_storage_internal">内部存储</string>
     <string name="presentation_batch_d_storage_sd_card">SD 卡</string>
     <string name="presentation_batch_d_sd_card_unavailable">SD 卡当前不可用。</string>
-    <string name="presentation_batch_d_topics_display">话题显示</string>
-    <string name="presentation_batch_d_topic_mode_channels">频道</string>
-    <string name="presentation_batch_d_topic_mode_topics">话题</string>
-    <string name="presentation_batch_d_topic_mode_both">两者都显示</string>
+
+
+
+
     <string name="presentation_batch_d_cloud_sources_heading">云端</string>
     <string name="presentation_batch_d_cloud_only">仅云端</string>
     <string name="presentation_batch_d_generating_ai_metadata">正在使用 AI 生成元数据……</string>

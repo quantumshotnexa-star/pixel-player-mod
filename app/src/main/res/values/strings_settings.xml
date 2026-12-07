@@ -411,8 +411,7 @@
     <string name="setcat_avoid_repetitive_songs_desc">Filter out recently played or highly rotated tracks from the dynamic queue.</string>
     <string name="setcat_deduplicate_queue_title">Deduplicate Queue Entries</string>
     <string name="setcat_deduplicate_queue_desc">Remove duplicate songs in queue across local, Telegram, and YouTube.</string>
-    <string name="setcat_prefer_telegram_alternative_title">Prefer Alternatives (Local &amp; Telegram)</string>
-    <string name="setcat_prefer_telegram_alternative_desc">Play matching local audio first, then Telegram, falling back to YouTube.</string>
+
 
     <!-- ListenBrainz Integration -->
     <string name="listenbrainz_integration">ListenBrainz Integration</string>
@@ -442,8 +441,8 @@
     <string name="listenbrainz_logged_in_as">Logged in as %1$s</string>
     <string name="listenbrainz_login_dialog_title">Link ListenBrainz Account</string>
     <string name="listenbrainz_login_dialog_desc">Paste the user token from your ListenBrainz settings page. It lets PixelMusic send your listens and read your stats.</string>
-    <string name="setcat_telegram_artwork_title">Use online artwork for Telegram songs</string>
-    <string name="setcat_telegram_artwork_desc">Match Telegram tracks with YouTube Music to use high-quality cover art.</string>
+
+
     <string name="setcat_playback_client_title">Playback Client</string>
     <string name="setcat_playback_client_desc">Select stream client. Android VR is faster; Web Client uses YouTube Music.</string>
     <string name="setcat_playback_client_android_vr">Android VR (Default)</string>

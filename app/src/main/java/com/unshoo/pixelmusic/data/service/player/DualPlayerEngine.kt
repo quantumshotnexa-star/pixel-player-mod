@@ -48,7 +48,6 @@ import com.unshoo.pixelmusic.data.model.TransitionSettings
 import com.unshoo.pixelmusic.data.preferences.UserPreferencesRepository
 import com.unshoo.pixelmusic.data.remote.youtube.Constants
 import com.unshoo.pixelmusic.data.remote.youtube.PixelMusicHelper
-import com.unshoo.pixelmusic.data.telegram.TelegramRepository
 import com.unshoo.pixelmusic.data.remote.youtube.AutoQueueManager
 import com.unshoo.pixelmusic.utils.MediaItemBuilder
 import com.unshoo.pixelmusic.utils.QueueUtils
@@ -97,11 +96,7 @@ data class ActiveDecoderInfo(
 @Singleton
 class DualPlayerEngine @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val telegramRepository: TelegramRepository,
-    private val telegramStreamProxy: com.unshoo.pixelmusic.data.telegram.TelegramStreamProxy,
-
     private val gdriveStreamProxy: com.unshoo.pixelmusic.data.gdrive.GDriveStreamProxy,
-    private val telegramCacheManager: com.unshoo.pixelmusic.data.telegram.TelegramCacheManager,
     private val connectivityStateHolder: com.unshoo.pixelmusic.presentation.viewmodel.ConnectivityStateHolder,
     private val exoCache: com.unshoo.pixelmusic.data.remote.youtube.ExoCache,
     private val userPreferencesRepository: UserPreferencesRepository
@@ -185,7 +180,7 @@ class DualPlayerEngine @Inject constructor(
                 }
                 .build()
         }
-        private val REMOTE_MEDIA_SCHEMES = setOf("http", "https", "telegram", "gdrive", "youtube", "monochrome")
+        private val REMOTE_MEDIA_SCHEMES = setOf("http", "https", "gdrive", "youtube", "monochrome")
     }
 
     data class TransitionTarget(
@@ -488,17 +483,6 @@ class DualPlayerEngine @Inject constructor(
 
             currentMasterYoutubeId = mediaItem?.let(::youtubeIdOf)
             val uri = mediaItem?.localConfiguration?.uri
-            if (uri?.scheme == "telegram") {
-                scope.launch {
-                    val result = telegramRepository.resolveTelegramUri(uri.toString())
-                    val fileId = result?.first
-                    telegramCacheManager.setActivePlayback(fileId)
-                    Timber.tag("DualPlayerEngine").d("Telegram playback active: fileId=$fileId")
-                }
-            } else {
-                telegramCacheManager.setActivePlayback(null)
-            }
-
             // --- Pre-Resolve Next/Prev Tracks with Debounce to prevent flooding ---
             preResolutionJob?.cancel()
             preResolutionJob = scope.launch {
@@ -516,7 +500,7 @@ class DualPlayerEngine @Inject constructor(
 
                         for (uriToResolve in itemsToPreResolve) {
                             val scheme = uriToResolve.scheme
-                            if (scheme == "telegram" || scheme == "netease" || scheme == "qqmusic" || scheme == "gdrive") {
+                            if (scheme == "netease" || scheme == "qqmusic" || scheme == "gdrive") {
                                 resolveCloudUri(uriToResolve)
                             } else if (scheme == "youtube" && uriToResolve == nextUri) {
                                 // Pre-resolve immediate next track outside activeResolutions with
@@ -2055,7 +2039,6 @@ class DualPlayerEngine @Inject constructor(
                     }.getOrDefault(false)
 
                     val isCloudScheme = scheme == "youtube" || uriString.startsWith("youtube://") ||
-                        scheme == "telegram" || uriString.startsWith("telegram:") ||
                         scheme == "gdrive" || uriString.startsWith("gdrive:")
 
                     if (isFullyCached && !isCloudScheme) {
@@ -2080,7 +2063,7 @@ class DualPlayerEngine @Inject constructor(
                         .build()
                 }
 
-                if (scheme == "telegram" || scheme == "gdrive" || scheme == "youtube") {
+                if (scheme == "gdrive" || scheme == "youtube") {
                     val originalUri = uriString
                     val diskUri = if (scheme != "youtube") resolveLocalDiskFile(originalUri) else null
                     if (diskUri != null) {
@@ -2803,7 +2786,6 @@ class DualPlayerEngine @Inject constructor(
                 }
                 val resolved = withTimeoutOrNull(timeoutMs) {
                     when (uri.scheme) {
-                        "telegram" -> resolveTelegramUriAsync(uri, uriString)
                         "gdrive" -> resolveGDriveUriAsync(uriString)
                         "youtube" -> resolveYoutubeUriAsync(uriString, isNextInQueue = isNextInQueue)
                         "monochrome" -> {
@@ -2895,31 +2877,6 @@ class DualPlayerEngine @Inject constructor(
         // force a silent refresh in the background BEFORE playback starts to guarantee zero lag/retries.
         return expireSeconds > (nowSeconds + 900L)
     }
-
-    private suspend fun resolveTelegramUriAsync(uri: Uri, uriString: String): Uri? = withContext(Dispatchers.IO) {
-        val pathSegments = uri.pathSegments
-        val fileId = if (pathSegments.isNotEmpty()) {
-            telegramRepository.resolveTelegramUri(uriString)?.first
-        } else {
-            uri.host?.toIntOrNull()
-        } ?: return@withContext null
-
-        val fileInfo = telegramRepository.getFile(fileId)
-        if (fileInfo?.local?.isDownloadingCompleted == true && fileInfo.local.path.isNotEmpty()) {
-            return@withContext Uri.fromFile(File(fileInfo.local.path))
-        }
-
-        if (!connectivityStateHolder.isOnline.value) {
-            connectivityStateHolder.triggerOfflineBlockedEvent()
-            return@withContext null
-        }
-
-        if (!telegramStreamProxy.ensureReady(5_000L)) return@withContext null
-        val proxyUrl = telegramStreamProxy.getProxyUrl(fileId, 0L)
-        if (proxyUrl.isNotEmpty()) Uri.parse(proxyUrl) else null
-    }
-
-
 
     private suspend fun resolveGDriveUriAsync(uriString: String): Uri? = withContext(Dispatchers.IO) {
         if (!connectivityStateHolder.isOnline.value) {

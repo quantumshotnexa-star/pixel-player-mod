@@ -16,8 +16,6 @@ import com.kyant.taglib.TagLib
 import com.unshoo.pixelmusic.data.database.ArtistEntity
 import com.unshoo.pixelmusic.data.database.MusicDao
 import com.unshoo.pixelmusic.data.database.SongArtistCrossRef
-import com.unshoo.pixelmusic.data.database.TelegramDao // Added
-import com.unshoo.pixelmusic.data.database.TelegramSongEntity // Added
 import com.unshoo.pixelmusic.data.database.serializeArtistRefs
 import com.unshoo.pixelmusic.data.model.ArtistRef
 import com.unshoo.pixelmusic.data.preferences.UserPreferencesRepository
@@ -85,7 +83,6 @@ private sealed interface ReplayGainUpdate {
 class SongMetadataEditor(
     private val context: Context,
     private val musicDao: MusicDao,
-    private val telegramDao: TelegramDao, // Added
     private val userPreferencesRepository: UserPreferencesRepository
 ) {
 
@@ -283,14 +280,14 @@ class SongMetadataEditor(
                 )
             }
 
-            val isTelegramSong = songId < 0
-            val filePath = if (isTelegramSong) {
+            val isDatabaseOnlySong = songId < 0
+            val filePath = if (isDatabaseOnlySong) {
                 musicDao.getSongById(songId).first()?.filePath
             } else {
                 getFilePathFromMediaStore(songId)
             }
 
-            if (filePath.isNullOrBlank() && !isTelegramSong) {
+            if (filePath.isNullOrBlank() && !isDatabaseOnlySong) {
                 Timber.tag(TAG).e("Could not get file path for songId: $songId")
                 return@withContext SongMetadataEditResult(
                     success = false,
@@ -414,9 +411,9 @@ class SongMetadataEditor(
             }
 
             val fileUpdateSuccess = if (!fileExists) {
-                if (isTelegramSong) {
+                if (isDatabaseOnlySong) {
                     Timber.tag(TAG)
-                        .w("METADATA_EDIT: Telegram file not found (streaming?). Skipping file tags, updating DB only.")
+                        .w("METADATA_EDIT: Cloud-only song has no local file. Skipping file tags, updating DB only.")
                     true
                 } else {
                     Timber.tag(TAG).e("METADATA_EDIT: File does not exist: $finalFilePath")
@@ -438,20 +435,9 @@ class SongMetadataEditor(
                 )
             }
 
-            if (isTelegramSong) {
-                val songEntity = musicDao.getSongById(songId).first()
-                if (songEntity?.telegramChatId != null && songEntity.telegramFileId != null) {
-                    val telegramId = "${songEntity.telegramChatId}_${songEntity.telegramFileId}"
-                    val telegramSong = telegramDao.getSongsByIds(listOf(telegramId)).first().firstOrNull()
-                    if (telegramSong != null) {
-                        val updatedTelegramSong = telegramSong.copy(
-                            title = newTitle,
-                            artist = newArtist,
-                        )
-                        telegramDao.insertSongs(listOf(updatedTelegramSong))
-                        Timber.d("Updated TelegramDao for song: $telegramId")
-                    }
-                }
+            if (isDatabaseOnlySong) {
+                // Cloud-only rows have no on-device file: their DB metadata is updated by the
+                // provider-specific sync workers, so nothing extra to write here.
             } else {
                 val mediaStoreSuccess = updateMediaStoreMetadata(
                     songId = songId,

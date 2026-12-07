@@ -15,7 +15,7 @@
     <string name="presentation_batch_b_accounts_no_linked_body">Hubungkan penyedia untuk mengelolanya dari layar ini.</string>
     <string name="presentation_batch_b_accounts_connect_service">Hubungkan %1$s</string>
     <string name="presentation_batch_b_accounts_service_paren_coming_soon">%1$s (Segera hadir)</string>
-    <string name="presentation_batch_b_service_telegram">Telegram</string>
+
     <string name="presentation_batch_b_service_netease">NetEase</string>
 
     <!-- PlaylistDetailScreen -->

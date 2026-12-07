@@ -395,8 +395,8 @@
     <string name="setcat_avoid_repetitive_songs_desc">从动态队列中过滤掉最近播放或频繁旋转的曲目。</string>
     <string name="setcat_deduplicate_queue_title">删除重复队列条目</string>
     <string name="setcat_deduplicate_queue_desc">移除播放队列中本地、Telegram 和 YouTube 之间的重复歌曲。</string>
-    <string name="setcat_prefer_telegram_alternative_title">更喜欢替代方案（本地和电报）</string>
-    <string name="setcat_prefer_telegram_alternative_desc">优先播放匹配的本地音频，其次是 Telegram，最后回退到 YouTube。</string>
+
+
     <string name="listenbrainz_integration">ListenBrainz 集成</string>
     <string name="listenbrainz_not_logged_in">未登录</string>
     <string name="listenbrainz_action_login">登录</string>
@@ -413,8 +413,8 @@
     <string name="listenbrainz_login_success">登录成功！</string>
     <string name="listenbrainz_logged_in_as">以 %1$s 身份登录</string>
     <string name="listenbrainz_login_dialog_title">链接 ListenBrainz 帐户</string>
-    <string name="setcat_telegram_artwork_title">为 Telegram 歌曲使用在线封面</string>
-    <string name="setcat_telegram_artwork_desc">匹配 Telegram 音轨与 YouTube Music 以使用高清封面。</string>
+
+
     <string name="setcat_playback_client_title">播放客户端</string>
     <string name="setcat_playback_client_desc">选择流式客户端。Android VR 速度更快；Web 客户端使用 YouTube Music。</string>
     <string name="setcat_playback_client_android_vr">Android VR（默认）</string>

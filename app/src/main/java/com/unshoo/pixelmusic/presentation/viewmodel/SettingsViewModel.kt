@@ -173,8 +173,6 @@ data class SettingsUiState(
     val performanceModeEnabled: Boolean = false,
     val audioOffloadEnabled: Boolean = false,
     val deduplicateQueueEntries: Boolean = true,
-    val preferTelegramAlternative: Boolean = false,
-    val telegramUseOnlineAlbumArt: Boolean = false,
     val listenBrainzToken: String = "",
     val listenBrainzUsername: String = "",
     val listenBrainzScrobblingEnabled: Boolean = false,
@@ -270,7 +268,6 @@ private sealed interface SettingsUiUpdate {
         val animatedLyricsBlurStrength: Float,
         val performanceModeEnabled: Boolean,
         val audioOffloadEnabled: Boolean,
-        val preferTelegramAlternative: Boolean,
         val listenBrainzToken: String,
         val listenBrainzUsername: String,
         val listenBrainzScrobblingEnabled: Boolean,
@@ -717,7 +714,6 @@ class SettingsViewModel @Inject constructor(
                 userPreferencesRepository.animatedLyricsBlurStrengthFlow,
                 userPreferencesRepository.performanceModeEnabledFlow,
                 userPreferencesRepository.audioOffloadEnabledFlow,
-                userPreferencesRepository.preferTelegramAlternativeFlow,
                 userPreferencesRepository.listenBrainzTokenFlow,
                 userPreferencesRepository.listenBrainzUsernameFlow,
                 userPreferencesRepository.listenBrainzScrobblingEnabledFlow,
@@ -747,15 +743,14 @@ class SettingsViewModel @Inject constructor(
                     animatedLyricsBlurStrength = values[16] as Float,
                     performanceModeEnabled = values[17] as Boolean,
                     audioOffloadEnabled = values[18] as Boolean,
-                    preferTelegramAlternative = values[19] as Boolean,
-                    listenBrainzToken = values[20] as String,
-                    listenBrainzUsername = values[21] as String,
-                    listenBrainzScrobblingEnabled = values[22] as Boolean,
-                    listenBrainzUseNowPlaying = values[23] as Boolean,
-                    scrobbleDelayPercent = values[24] as Float,
-                    scrobbleMinSongDuration = values[25] as Int,
-                    scrobbleDelaySeconds = values[26] as Int,
-                    dynamicIslandEnabled = values[27] as Boolean
+                    listenBrainzToken = values[19] as String,
+                    listenBrainzUsername = values[20] as String,
+                    listenBrainzScrobblingEnabled = values[21] as Boolean,
+                    listenBrainzUseNowPlaying = values[22] as Boolean,
+                    scrobbleDelayPercent = values[23] as Float,
+                    scrobbleMinSongDuration = values[24] as Int,
+                    scrobbleDelaySeconds = values[25] as Int,
+                    dynamicIslandEnabled = values[26] as Boolean
                 )
             }.collect { update ->
                 _uiState.update { state ->
@@ -779,7 +774,6 @@ class SettingsViewModel @Inject constructor(
                         animatedLyricsBlurStrength = update.animatedLyricsBlurStrength,
                         performanceModeEnabled = update.performanceModeEnabled,
                         audioOffloadEnabled = update.audioOffloadEnabled,
-                        preferTelegramAlternative = update.preferTelegramAlternative,
                         listenBrainzToken = update.listenBrainzToken,
                         listenBrainzUsername = update.listenBrainzUsername,
                         listenBrainzScrobblingEnabled = update.listenBrainzScrobblingEnabled,
@@ -925,12 +919,6 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferencesRepository.deduplicateQueueEntriesFlow.collect { enabled ->
                 _uiState.update { it.copy(deduplicateQueueEntries = enabled) }
-            }
-        }
-
-        viewModelScope.launch {
-            userPreferencesRepository.telegramUseOnlineAlbumArtFlow.collect { enabled ->
-                _uiState.update { it.copy(telegramUseOnlineAlbumArt = enabled) }
             }
         }
 
@@ -1192,11 +1180,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Merged setting: prefer matching phone files and Telegram copies over streaming. */
+    /** Prefer copies already on the phone over streaming. */
     fun setUseExistingCopies(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setUseDeviceLibraryMatches(enabled)
-            userPreferencesRepository.setPreferTelegramAlternative(enabled)
         }
     }
 
@@ -1351,18 +1338,6 @@ fun setBeta05CleanInstallDisclaimerDismissed(dismissed: Boolean) {
     fun setDeduplicateQueueEntries(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setDeduplicateQueueEntries(enabled)
-        }
-    }
-
-    fun setPreferTelegramAlternative(enabled: Boolean) {
-        viewModelScope.launch {
-            userPreferencesRepository.setPreferTelegramAlternative(enabled)
-        }
-    }
-
-    fun setTelegramUseOnlineAlbumArt(enabled: Boolean) {
-        viewModelScope.launch {
-            userPreferencesRepository.setTelegramUseOnlineAlbumArt(enabled)
         }
     }
 

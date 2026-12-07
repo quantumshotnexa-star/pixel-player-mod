@@ -15,8 +15,6 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ArtistEntity::class,
         TransitionRuleEntity::class,
         SongArtistCrossRef::class,
-        TelegramSongEntity::class,
-        TelegramChannelEntity::class,
         SongEngagementEntity::class,
         FavoritesEntity::class,
         LyricsEntity::class,
@@ -24,14 +22,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         GDriveFolderEntity::class,
         PlaylistEntity::class,
         PlaylistSongEntity::class,
-        TelegramTopicEntity::class,
         AiCacheEntity::class,
         AiUsageEntity::class,
         RelatedSongMap::class,
         LibraryMembershipEntity::class,
         OfflineTrackEntity::class
     ],
-    version = 48,
+    version = 49,
     exportSchema = true
 )
 abstract class PixelMusicDatabase : RoomDatabase() {
@@ -39,7 +36,6 @@ abstract class PixelMusicDatabase : RoomDatabase() {
     abstract fun searchHistoryDao(): SearchHistoryDao
     abstract fun musicDao(): MusicDao
     abstract fun transitionDao(): TransitionDao
-    abstract fun telegramDao(): TelegramDao
     abstract fun engagementDao(): EngagementDao
     abstract fun favoritesDao(): FavoritesDao
     abstract fun lyricsDao(): LyricsDao
@@ -1584,6 +1580,22 @@ abstract class PixelMusicDatabase : RoomDatabase() {
                 db.execSQL("UPDATE songs SET source_type = 3 WHERE content_uri_string LIKE 'gdrive://%'")
                 db.execSQL("UPDATE songs SET source_type = 4 WHERE content_uri_string LIKE 'qqmusic://%'")
                 db.execSQL("UPDATE songs SET source_type = 5 WHERE content_uri_string LIKE 'navidrome://%'")
+            }
+        }
+
+        /**
+         * Telegram support was removed in Pixel Player Mod. The Telegram tables were a
+         * re-syncable cache of TDLib metadata, so dropping them loses nothing that the
+         * (now removed) client could have re-fetched. The two nullable
+         * `songs.telegram_chat_id` / `songs.telegram_file_id` columns stay: they were
+         * added to the shared `songs` table by earlier releases and dropping them would
+         * rewrite the whole songs table, which is out of scope for this change.
+         */
+        val MIGRATION_48_49 = object : Migration(48, 49) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS telegram_songs")
+                db.execSQL("DROP TABLE IF EXISTS telegram_channels")
+                db.execSQL("DROP TABLE IF EXISTS telegram_topics")
             }
         }
 

@@ -148,17 +148,17 @@
     <string name="presentation_batch_f_status_bullet_step">%1$s • %2$s</string>
     <string name="presentation_batch_f_dot_space_suffix">· %1$s</string>
     <string name="presentation_batch_f_unknown_short">\?</string>
-    <string name="presentation_batch_f_telegram_login_title">Login no telegrama</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">Você está editando seu número. O envio do código novamente substituirá o anterior.</string>
+
+
     <string name="presentation_batch_f_working">Trabalhando…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Inicializando o Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">Saindo…</string>
-    <string name="presentation_batch_f_telegram_status_closing">Sessão de encerramento…</string>
-    <string name="presentation_batch_f_telegram_status_closed">Sessão encerrada. Abra novamente o login para continuar.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">Preparando sessão segura do Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">Aguardando resposta do Telegram…</string>
-    <string name="presentation_batch_f_connect_telegram">Conectar telegrama</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">Conecte o Telegram para transmitir músicas de seus canais e chats.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">Número de telefone</string>
     <string name="presentation_batch_f_phone_number_subtitle">Digite seu número do Telegram. Você pode voltar e editá-lo mais tarde.</string>
     <string name="presentation_batch_f_phone_number_hint">Número de telefone</string>
@@ -177,7 +177,7 @@
     <string name="presentation_batch_f_password_label">Senha</string>
     <string name="presentation_batch_f_verify_password">Verifique a senha</string>
     <string name="presentation_batch_f_please_wait">Aguarde…</string>
-    <string name="presentation_batch_f_telegram_channels_title">Canais de telegrama</string>
+
     <string name="presentation_batch_f_add_channel_fab">Adicionar canal</string>
     <string name="presentation_batch_f_public_channel_fallback">Canal público do Telegram</string>
     <string name="presentation_batch_f_syncing">Sincronizando</string>
@@ -187,7 +187,7 @@
     <string name="presentation_batch_f_cd_channel_options">Opções de canal</string>
     <string name="presentation_batch_f_topics_heading">Tópicos</string>
     <string name="presentation_batch_f_syncing_channel">Sincronizando canal</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Atualizando músicas do Telegram</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">Obtenha as músicas mais recentes deste canal</string>
     <string name="presentation_batch_f_remove_channel">Remover canal</string>
     <string name="presentation_batch_f_remove_channel_subtitle">Pare de sincronizar e remova músicas em cache</string>

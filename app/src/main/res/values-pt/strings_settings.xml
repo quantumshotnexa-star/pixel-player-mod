@@ -370,8 +370,8 @@ Prompt: %2$s | Saída: %3$s | Pensei: %4$s</string>
     <string name="setcat_avoid_repetitive_songs_desc">Filtre faixas reproduzidas recentemente ou com alta rotação da fila dinâmica.</string>
     <string name="setcat_deduplicate_queue_title">Desduplicar entradas de fila</string>
     <string name="setcat_deduplicate_queue_desc">Remova músicas duplicadas na fila entre local, Telegram e YouTube.</string>
-    <string name="setcat_prefer_telegram_alternative_title">Prefira Alternativas (Local e Telegram)</string>
-    <string name="setcat_prefer_telegram_alternative_desc">Tocar áudio local primeiro, depois Telegram e por último YouTube.</string>
+
+
     <string name="listenbrainz_integration">Integração ListenBrainz</string>
     <string name="listenbrainz_not_logged_in">Não logado</string>
     <string name="listenbrainz_action_login">Entrar</string>
@@ -388,8 +388,8 @@ Prompt: %2$s | Saída: %3$s | Pensei: %4$s</string>
     <string name="listenbrainz_login_success">Logado com sucesso!</string>
     <string name="listenbrainz_logged_in_as">Logado como %1$s</string>
     <string name="listenbrainz_login_dialog_title">Vincular conta ListenBrainz</string>
-    <string name="setcat_telegram_artwork_title">Usar capas online para músicas do Telegram</string>
-    <string name="setcat_telegram_artwork_desc">Vincule faixas do Telegram ao YouTube Music para capas em alta qualidade.</string>
+
+
     <string name="setcat_playback_client_title">Cliente de reprodução</string>
     <string name="setcat_playback_client_desc">Escolha o cliente. Android VR é mais rápido; Web Client usa YouTube Music.</string>
     <string name="setcat_playback_client_android_vr">Android VR (Padrão)</string>

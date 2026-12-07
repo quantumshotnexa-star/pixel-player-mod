@@ -354,26 +354,6 @@ interface MusicDao {
     @Query("DELETE FROM lyrics WHERE songId IN (:songIds)")
     suspend fun deleteLyricsBySongIds(songIds: List<Long>)
 
-    @Query("SELECT id FROM songs WHERE source_type = 1")
-    suspend fun getAllTelegramSongIds(): List<Long>
-
-    @Query("""
-        SELECT id FROM songs
-        WHERE source_type = 1
-        AND (telegram_chat_id = :chatId
-             OR content_uri_string LIKE 'telegram://' || :chatId || '/%')
-    """)
-    suspend fun getTelegramSongIdsByChatId(chatId: Long): List<Long>
-
-    @Query("""
-        SELECT s.id FROM songs s
-        INNER JOIN telegram_songs ts
-            ON ts.chat_id = s.telegram_chat_id
-            AND ('telegram://' || ts.chat_id || '/' || ts.message_id) = s.content_uri_string
-        WHERE ts.chat_id = :chatId AND ts.thread_id = :threadId
-    """)
-    suspend fun getTelegramSongIdsByTopicId(chatId: Long, threadId: Long): List<Long>
-
     @Query("SELECT id FROM songs WHERE source_type = 2")
     suspend fun getAllNeteaseSongIds(): List<Long>
 
@@ -421,31 +401,10 @@ interface MusicDao {
     }
 
     @Transaction
-    suspend fun clearAllTelegramSongs() {
-        val telegramSongIds = getAllTelegramSongIds()
-        if (telegramSongIds.isEmpty()) return
-        deleteSongsAndRelatedData(telegramSongIds)
-    }
-
-    @Transaction
     suspend fun clearAllYoutubeSongs() {
         val youtubeSongIds = getAllYoutubeSongIds()
         if (youtubeSongIds.isEmpty()) return
         deleteSongsAndRelatedData(youtubeSongIds)
-    }
-
-    @Transaction
-    suspend fun clearTelegramSongsForChat(chatId: Long) {
-        val telegramSongIds = getTelegramSongIdsByChatId(chatId)
-        if (telegramSongIds.isEmpty()) return
-        deleteSongsAndRelatedData(telegramSongIds)
-    }
-
-    @Transaction
-    suspend fun clearTelegramSongsForTopic(chatId: Long, threadId: Long) {
-        val songIds = getTelegramSongIdsByTopicId(chatId, threadId)
-        if (songIds.isEmpty()) return
-        deleteSongsAndRelatedData(songIds)
     }
 
     /**
@@ -520,7 +479,7 @@ interface MusicDao {
     suspend fun getDistinctParentDirectories(): List<String>
 
     // --- Song Queries ---
-    // Updated getSongs to include Telegram songs (negative IDs) regardless of directory filter
+    // getSongs returns cloud rows (negative IDs) regardless of the directory filter
     @Query("SELECT " + SONG_LIST_PROJECTION + """
         FROM songs
         WHERE (:applyDirectoryFilter = 0 OR id < 0 OR parent_directory_path IN (:allowedParentDirs))
@@ -537,7 +496,7 @@ interface MusicDao {
 
     /**
      * Resolves the unified-table song id for a given content URI. Used when the
-     * currently-playing song was loaded from a non-unified source (e.g. raw Telegram
+     * currently-playing song was loaded from a non-unified source (e.g. raw cloud
      * repository Songs whose ids are "chatId_messageId" strings) and we need the
      * matching negative-Long id to position the song inside the library list.
      */

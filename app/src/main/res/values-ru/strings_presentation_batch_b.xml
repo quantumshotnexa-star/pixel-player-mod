@@ -15,7 +15,7 @@
     <string name="presentation_batch_b_accounts_no_linked_body">Подключите поставщика, чтобы управлять им с этого экрана.</string>
     <string name="presentation_batch_b_accounts_connect_service">Подключить %1$s</string>
     <string name="presentation_batch_b_accounts_service_paren_coming_soon">%1$s (Скоро)</string>
-    <string name="presentation_batch_b_service_telegram">Telegram</string>
+
     <string name="presentation_batch_b_service_netease">NetEase Music</string>
 
     <!-- PlaylistDetailScreen -->

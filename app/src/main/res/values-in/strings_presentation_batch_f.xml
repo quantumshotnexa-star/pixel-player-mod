@@ -158,17 +158,17 @@
     <string name="presentation_batch_f_unknown_short">\?</string>
 
     <!-- Telegram login -->
-    <string name="presentation_batch_f_telegram_login_title">Login Telegram</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">Anda sedang mengedit nomor Anda. Mengirim kode lagi akan menggantikan yang sebelumnya.</string>
+
+
     <string name="presentation_batch_f_working">Bekerja…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Menginisialisasi Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">Keluar…</string>
-    <string name="presentation_batch_f_telegram_status_closing">Menutup sesi…</string>
-    <string name="presentation_batch_f_telegram_status_closed">Sesi ditutup. Buka kembali login untuk melanjutkan.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">Menyiapkan sesi Telegram yang aman…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">Menunggu respons Telegram…</string>
-    <string name="presentation_batch_f_connect_telegram">Hubungkan Telegram</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">Login dengan penanganan kesalahan yang kuat, kontrol batas waktu, dan langkah-languar yang dapat diedit.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">Nomor Telepon</string>
     <string name="presentation_batch_f_phone_number_subtitle">Masukkan nomor Telegram Anda. Anda dapat kembali dan mengeditnya nanti.</string>
     <string name="presentation_batch_f_phone_number_hint">Nomor telepon</string>
@@ -189,7 +189,7 @@
     <string name="presentation_batch_f_please_wait">Harap tunggu…</string>
 
     <!-- Telegram dashboard -->
-    <string name="presentation_batch_f_telegram_channels_title">Saluran Telegram</string>
+
     <string name="presentation_batch_f_add_channel_fab">Tambah Saluran</string>
     <string name="presentation_batch_f_public_channel_fallback">Saluran Telegram publik</string>
     <string name="presentation_batch_f_syncing">Menyinkronkan</string>
@@ -199,7 +199,7 @@
     <string name="presentation_batch_f_cd_channel_options">Opsi saluran</string>
     <string name="presentation_batch_f_topics_heading">Topik</string>
     <string name="presentation_batch_f_syncing_channel">Menyinkronkan saluran</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Memperbarui lagu dari Telegram</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">Ambil lagu terbaru dari saluran ini</string>
     <string name="presentation_batch_f_remove_channel">Hapus saluran</string>
     <string name="presentation_batch_f_remove_channel_subtitle">Berhenti menyinkronkan dan hapus lagu yang dicache</string>

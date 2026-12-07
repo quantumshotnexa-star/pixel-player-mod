@@ -159,17 +159,17 @@
     <string name="presentation_batch_f_unknown_short">\?</string>
 
     <!-- Telegram login -->
-    <string name="presentation_batch_f_telegram_login_title">Login Telegram</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">Stai modificando il tuo numero. L\'invio di un nuovo codice sostituirà quello precedente.</string>
+
+
     <string name="presentation_batch_f_working">Elaborazione…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Inizializzazione Telegram…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">Disconnessione…</string>
-    <string name="presentation_batch_f_telegram_status_closing">Chiusura sessione…</string>
-    <string name="presentation_batch_f_telegram_status_closed">Sessione chiusa. Riapri il login per continuare.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">Preparazione sessione Telegram sicura…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">Attesa risposta Telegram…</string>
-    <string name="presentation_batch_f_connect_telegram">Connetti Telegram</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">Login con robusta gestione errori, controllo timeout e passaggi modificabili.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">Numero di telefono</string>
     <string name="presentation_batch_f_phone_number_subtitle">Inserisci il tuo numero Telegram. Potrai tornare indietro e modificarlo in seguito.</string>
     <string name="presentation_batch_f_phone_number_hint">Numero di telefono</string>
@@ -190,7 +190,7 @@
     <string name="presentation_batch_f_please_wait">Attendi…</string>
 
     <!-- Telegram dashboard -->
-    <string name="presentation_batch_f_telegram_channels_title">Canali Telegram</string>
+
     <string name="presentation_batch_f_add_channel_fab">Aggiungi canale</string>
     <string name="presentation_batch_f_public_channel_fallback">Canale Telegram pubblico</string>
     <string name="presentation_batch_f_syncing">Sincronizzazione</string>
@@ -200,7 +200,7 @@
     <string name="presentation_batch_f_cd_channel_options">Opzioni canale</string>
     <string name="presentation_batch_f_topics_heading">Argomenti</string>
     <string name="presentation_batch_f_syncing_channel">Sincronizzazione canale</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Aggiornamento brani da Telegram</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">Recupera ultimi brani da questo canale</string>
     <string name="presentation_batch_f_remove_channel">Rimuovi canale</string>
     <string name="presentation_batch_f_remove_channel_subtitle">Interrompi sincronizzazione e rimuovi brani in cache</string>

@@ -706,9 +706,7 @@ fun SongInfoBottomSheet(
                                                                 Toast.makeText(context, context.getString(R.string.toast_download_cancelled), Toast.LENGTH_SHORT).show()
                                                             }
                                                             else -> {
-                                                                if (song.telegramFileId != null && song.youtubeId == null) {
-                                                                    songInfoViewModel.downloadTelegramSong(song)
-                                                                } else if (song.id.startsWith("saavn_")) {
+                                                                if (song.id.startsWith("saavn_")) {
                                                                     songInfoViewModel.downloadSaavnSong(song)
                                                                 } else {
                                                                     songInfoViewModel.downloadYoutubeSong(song)

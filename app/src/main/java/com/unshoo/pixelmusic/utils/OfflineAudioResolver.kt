@@ -5,7 +5,6 @@ import android.net.Uri
 import com.unshoo.pixelmusic.data.model.Song
 import com.unshoo.pixelmusic.data.remote.youtube.Constants
 import com.unshoo.pixelmusic.data.remote.youtube.PixelMusicHelper
-import com.unshoo.pixelmusic.data.telegram.TelegramRepository
 import com.unshoo.pixelmusic.data.database.youtube.AppDatabase
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentSet
@@ -236,21 +235,6 @@ object OfflineAudioResolver {
             return getDownloadedFilesMap(context).containsKey(ytId) || externalDownloads.containsKey(ytId)
         }
 
-        return false
-    }
-
-    /**
-     * Suspending version that also verifies cached Telegram files when telegramRepository is provided.
-     */
-    suspend fun hasOfflineAudioWithTelegram(
-        context: Context,
-        song: Song,
-        telegramRepository: TelegramRepository? = null
-    ): Boolean {
-        if (hasOfflineAudio(context, song)) return true
-        if (song.telegramFileId != null && song.telegramFileId > 0 && telegramRepository != null) {
-            if (telegramRepository.isFileCached(song.telegramFileId)) return true
-        }
         return false
     }
 

@@ -159,17 +159,17 @@
     <string name="presentation_batch_f_unknown_short">\?</string>
 
     <!-- Telegram login -->
-    <string name="presentation_batch_f_telegram_login_title">Telegram 로그인</string>
-    <string name="presentation_batch_f_telegram_edit_number_chip">번호를 편집 중입니다. 코드를 다시 보내면 이전 코드는 무효화됩니다.</string>
+
+
     <string name="presentation_batch_f_working">작업 중…</string>
-    <string name="presentation_batch_f_telegram_status_initializing">Telegram 초기화 중…</string>
-    <string name="presentation_batch_f_telegram_status_logging_out">로그아웃 중…</string>
-    <string name="presentation_batch_f_telegram_status_closing">세션 종료 중…</string>
-    <string name="presentation_batch_f_telegram_status_closed">세션이 종료되었습니다. 로그인을 다시 시도하려면 다시 여세요.</string>
-    <string name="presentation_batch_f_telegram_status_preparing">보안 Telegram 세션 준비 중…</string>
-    <string name="presentation_batch_f_telegram_status_waiting">Telegram 응답 대기 중…</string>
-    <string name="presentation_batch_f_connect_telegram">Telegram 연결</string>
-    <string name="presentation_batch_f_connect_telegram_subtitle">오류 처리, 타임아웃 제어 및 편집 가능한 단계를 포함한 로그인.</string>
+
+
+
+
+
+
+
+
     <string name="presentation_batch_f_phone_number_title">전화번호</string>
     <string name="presentation_batch_f_phone_number_subtitle">Telegram 전화번호를 입력하세요. 나중에 편집할 수 있습니다.</string>
     <string name="presentation_batch_f_phone_number_hint">전화번호</string>
@@ -190,7 +190,7 @@
     <string name="presentation_batch_f_please_wait">잠시만 기다려 주세요…</string>
 
     <!-- Telegram dashboard -->
-    <string name="presentation_batch_f_telegram_channels_title">Telegram 채널</string>
+
     <string name="presentation_batch_f_add_channel_fab">채널 추가</string>
     <string name="presentation_batch_f_public_channel_fallback">공개 Telegram 채널</string>
     <string name="presentation_batch_f_syncing">동기화 중</string>
@@ -200,7 +200,7 @@
     <string name="presentation_batch_f_cd_channel_options">채널 옵션</string>
     <string name="presentation_batch_f_topics_heading">주제</string>
     <string name="presentation_batch_f_syncing_channel">채널 동기화 중</string>
-    <string name="presentation_batch_f_updating_songs_from_telegram">Telegram에서 곡 업데이트 중</string>
+
     <string name="presentation_batch_f_fetch_latest_songs">이 채널에서 최신 곡 가져오기</string>
     <string name="presentation_batch_f_remove_channel">채널 제거</string>
     <string name="presentation_batch_f_remove_channel_subtitle">동기화를 중지하고 캐시된 곡 삭제</string>

@@ -303,8 +303,6 @@ class PlayerViewModel @Inject constructor(
 
     private val dualPlayerEngine: DualPlayerEngine,
     private val appShortcutManager: AppShortcutManager,
-    private val telegramCacheManagerProvider: Lazy<com.unshoo.pixelmusic.data.telegram.TelegramCacheManager>,
-    private val telegramRepositoryProvider: Lazy<com.unshoo.pixelmusic.data.telegram.TelegramRepository>,
     private val listeningStatsTracker: ListeningStatsTracker,
     private val dailyMixStateHolder: DailyMixStateHolder,
     private val lyricsStateHolder: LyricsStateHolder,
@@ -478,37 +476,8 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    private var telegramPlaybackObserversStarted = false
-
-    private fun ensureTelegramPlaybackObserversStarted() {
-        if (telegramPlaybackObserversStarted) return
-        telegramPlaybackObserversStarted = true
-
-        val telegramCacheManager = telegramCacheManagerProvider.get()
-        val telegramRepository = musicRepository.telegramRepository
-
-        viewModelScope.launch {
-            launch {
-                telegramCacheManager.embeddedArtUpdated.collect { updatedArtUri ->
-                    refreshArtwork(updatedArtUri)
-                }
-            }
-
-            launch {
-                telegramRepository.artworkUpdated.collect { updatedArtUri ->
-                    Timber.d("PlayerViewModel: Telegram high-quality artwork ready for $updatedArtUri")
-                    refreshArtwork(updatedArtUri)
-                }
-            }
-
-            // No longer refreshing artwork on every completed Telegram download: that fired for
-            // the audio file and prefetched tracks too, wiping the cover from cache each time and
-            // making the mini player flicker. artworkUpdated already signals real art changes.
-        }
-    }
-
-    /** Telegram covers already refreshed this session; each is refreshed at most once. */
-    private val refreshedTelegramArt = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+    /** Artwork URIs already refreshed this session; each is refreshed at most once. */
+    private val refreshedArtUris = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
     private suspend fun refreshArtwork(updatedArtUri: String) {
         val currentState = playbackStateHolder.stablePlayerState.value
@@ -517,16 +486,9 @@ class PlayerViewModel @Inject constructor(
         val currentUriClean = currentSong?.albumArtUriString?.substringBefore('?')
         val updatedUriClean = updatedArtUri.substringBefore('?')
 
-        // BUGFIX (blurred cover): this used to return early whenever the YouTube Music cover
-        // existed on disk — but that is exactly the case where it arrived AFTER a fallback image
-        // was already shown, so the UI kept the low-res Telegram cover. Now: the YT Music cover
-        // gets exactly one swap-in (its own one-shot key); other upgrades (TDLib thumbnail) are
-        // ignored once the YT cover exists, so the art changes at most once and never flickers.
-        val artKey = updatedUriClean.removePrefix("telegram_art://").replace('/', '_')
-        val hasYtmCover = java.io.File(context.cacheDir, "telegram_ytm_art_${artKey}.jpg").let { it.exists() && it.length() > 0 }
-        val refreshKey = if (hasYtmCover) "ytm:$updatedUriClean" else updatedUriClean
-        if (!hasYtmCover && refreshedTelegramArt.contains("ytm:$updatedUriClean")) return
-        if (currentUriClean == updatedUriClean && refreshedTelegramArt.add(refreshKey)) {
+        // Each artwork URI is swapped in at most once per session, so the cover changes at
+        // most once and never flickers.
+        if (currentUriClean == updatedUriClean && refreshedArtUris.add(updatedUriClean)) {
             Timber.d("PlayerViewModel: Embedded art updated for current song, forcing refresh")
             
             // 1. Invalidate Coil cache for the BASE uri (without params)
@@ -1366,7 +1328,7 @@ class PlayerViewModel @Inject constructor(
             // Pre-resolve stream URL for last recently played song so miniplayer can play immediately
             val playbackUri = MediaItemBuilder.playbackUri(currentSongResolved)
             val scheme = playbackUri.scheme
-            if (scheme == "youtube" || scheme == "telegram" || scheme == "gdrive" || scheme == "monochrome") {
+            if (scheme == "youtube" || scheme == "gdrive" || scheme == "monochrome") {
                 viewModelScope.launch(Dispatchers.IO) {
                     dualPlayerEngine.resolveCloudUri(playbackUri)
                 }
@@ -2686,7 +2648,7 @@ class PlayerViewModel @Inject constructor(
         val currentSong = playbackStateHolder.stablePlayerState.value.currentSong ?: return
         val uri = com.unshoo.pixelmusic.utils.MediaItemBuilder.playbackUri(currentSong)
         val scheme = uri.scheme
-        if (scheme == "youtube" || scheme == "telegram" || scheme == "gdrive") {
+        if (scheme == "youtube" || scheme == "gdrive") {
             viewModelScope.launch(Dispatchers.IO) {
                 AppReadinessSignal.awaitReady()
                 runCatching {
@@ -2993,21 +2955,9 @@ class PlayerViewModel @Inject constructor(
 
     fun toggleStorageFilter() {
         val current = _playerUiState.value.currentStorageFilter
-        val isTelegramReady = try {
-            telegramRepositoryProvider.get().isReady()
-        } catch (e: Exception) {
-            false
-        }
         val next = when (current) {
             com.unshoo.pixelmusic.data.model.StorageFilter.ALL -> com.unshoo.pixelmusic.data.model.StorageFilter.LOCAL
-            com.unshoo.pixelmusic.data.model.StorageFilter.LOCAL -> {
-                if (isTelegramReady) {
-                    com.unshoo.pixelmusic.data.model.StorageFilter.TELEGRAM
-                } else {
-                    com.unshoo.pixelmusic.data.model.StorageFilter.YOUTUBE
-                }
-            }
-            com.unshoo.pixelmusic.data.model.StorageFilter.TELEGRAM -> com.unshoo.pixelmusic.data.model.StorageFilter.YOUTUBE
+            com.unshoo.pixelmusic.data.model.StorageFilter.LOCAL -> com.unshoo.pixelmusic.data.model.StorageFilter.YOUTUBE
             com.unshoo.pixelmusic.data.model.StorageFilter.YOUTUBE -> com.unshoo.pixelmusic.data.model.StorageFilter.ALL
             com.unshoo.pixelmusic.data.model.StorageFilter.ONLINE -> com.unshoo.pixelmusic.data.model.StorageFilter.ALL
         }
@@ -4222,7 +4172,7 @@ class PlayerViewModel @Inject constructor(
                 }
                 val targetUid = targetTimeline.getWindow(targetIndex, Timeline.Window()).uid
                 val scheme = targetItem.localConfiguration?.uri?.scheme
-                val needsResolve = scheme == "youtube" || scheme == "telegram" ||
+                val needsResolve = scheme == "youtube" ||
                     scheme == "gdrive" || scheme == "netease" || scheme == "qqmusic" ||
                     scheme == "monochrome"
 
@@ -5275,36 +5225,6 @@ class PlayerViewModel @Inject constructor(
                 var expectedSize: Long? = null
                 val uriStr = uri.toString()
 
-                if (uriStr.contains("127.0.0.1") && uriStr.contains("/stream/")) {
-                    val fileId = uriStr.substringAfter("/stream/").substringBefore("?").substringBefore("/").toIntOrNull()
-                    if (fileId != null) {
-                        val fileInfo = runCatching { musicRepository.telegramRepository.getFile(fileId) }.getOrNull()
-                        if (fileInfo != null) {
-                            expectedSize = fileInfo.expectedSize.takeIf { it > 0 }
-                            if (!fileInfo.local.path.isNullOrEmpty()) {
-                                val file = java.io.File(fileInfo.local.path)
-                                if (file.exists() && file.canRead()) {
-                                    sourceUri = Uri.fromFile(file)
-                                }
-                            }
-                        }
-                    }
-                } else if (uriStr.startsWith("telegram://")) {
-                    val fileId = runCatching { musicRepository.telegramRepository.resolveTelegramUri(uriStr)?.first }.getOrNull()
-                    if (fileId != null) {
-                        val fileInfo = runCatching { musicRepository.telegramRepository.getFile(fileId) }.getOrNull()
-                        if (fileInfo != null) {
-                            expectedSize = fileInfo.expectedSize.takeIf { it > 0 }
-                            if (!fileInfo.local.path.isNullOrEmpty()) {
-                                val file = java.io.File(fileInfo.local.path)
-                                if (file.exists() && file.canRead()) {
-                                    sourceUri = Uri.fromFile(file)
-                                }
-                            }
-                        }
-                    }
-                }
-
                 com.unshoo.pixelmusic.utils.MediaMetadataRetrieverPool.withRetriever { retriever ->
                     if (sourceUri.scheme == "file") {
                         retriever.setDataSource(sourceUri.path)
@@ -5606,22 +5526,6 @@ class PlayerViewModel @Inject constructor(
                                 saveYoutubeSongsToDb(listOf(song))
                             }
                         }
-                        
-                        // Offline check for Telegram songs
-                        if (song?.contentUriString?.startsWith("telegram:") == true) {
-                            ensureTelegramPlaybackObserversStarted()
-                            val isOnline = connectivityStateHolder.isOnline.value
-                            if (!isOnline) {
-                                val fileId = song.telegramFileId
-                                if (fileId != null) {
-                                    val isCached = musicRepository.telegramRepository.isFileCached(fileId)
-                                    if (!isCached) {
-                                        playerCtrl.pause()
-                                        _showNoInternetDialog.emit(Unit)
-                                    }
-                                }
-                            }
-                        }
 
                         val resolvedDuration = if (song != null) {
                             playbackStateHolder.resolveDurationForPlaybackState(
@@ -5822,8 +5726,7 @@ class PlayerViewModel @Inject constructor(
             val isOnline = connectivityStateHolder.isOnline.value
             val availableSongs = if (!isOnline && !useLibrarySelection) {
                 validSongs.filter { song ->
-                    com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, song) ||
-                    (song.telegramFileId != null && musicRepository.telegramRepository.isFileCached(song.telegramFileId))
+                    com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, song)
                 }
             } else {
                 validSongs
@@ -5845,8 +5748,7 @@ class PlayerViewModel @Inject constructor(
 
             // Offline check for the starting song
             if (!isOnline) {
-                val canPlayStartSong = com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, validStartSong) ||
-                    (validStartSong.telegramFileId != null && musicRepository.telegramRepository.isFileCached(validStartSong.telegramFileId))
+                val canPlayStartSong = com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, validStartSong)
                 if (!canPlayStartSong) {
                     clearPreparingSongIfMatching()
                     _showNoInternetDialog.tryEmit(Unit)
@@ -5854,9 +5756,6 @@ class PlayerViewModel @Inject constructor(
                 }
             }
 
-            if (validStartSong.contentUriString.startsWith("telegram:")) {
-                ensureTelegramPlaybackObserversStarted()
-            }
 
             val shuffleEnabled = !preserveQueueOrder && userPreferencesRepository.persistentShuffleEnabledFlow.first() &&
                 playbackStateHolder.stablePlayerState.value.isShuffleEnabled
@@ -5912,8 +5811,7 @@ class PlayerViewModel @Inject constructor(
                 val isOnline = connectivityStateHolder.isOnline.value
                 val offlineFilteredSongs = if (!isOnline && !useLibrarySelection) {
                     songsToPlay.filter { song ->
-                        com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, song) ||
-                        (song.telegramFileId != null && musicRepository.telegramRepository.isFileCached(song.telegramFileId))
+                        com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, song)
                     }
                 } else {
                     songsToPlay
@@ -6150,24 +6048,6 @@ class PlayerViewModel @Inject constructor(
         playlistId: String?,
         originalSongOrder: List<Song>?
     ): PreparedPlaybackQueue = withContext(Dispatchers.IO) {
-        val preferTelegram = userPreferencesRepository.preferTelegramAlternativeFlow.first()
-        val telegramByKey = if (preferTelegram && songsToPlay.any { it.contentUriString.startsWith("youtube://") || it.youtubeId != null }) {
-            musicRepository.getTelegramSongsOnce()
-                .asSequence()
-                .filter { it.contentUriString.startsWith("telegram://") }
-                .mapNotNull { telegramSong ->
-                    val key = telegramAlternativeKey(telegramSong.title, telegramSong.artist)
-                    key?.let { it to telegramSong }
-                }
-                .toMap()
-        } else {
-            emptyMap()
-        }
-
-        if (telegramByKey.isNotEmpty()) {
-            ensureTelegramPlaybackObserversStarted()
-        }
-
         val originalPositions = originalSongOrder?.withIndex()?.groupBy({ it.value.id }, { it.index })
             ?.mapValues { (_, positions) -> ArrayDeque(positions) }
         val mediaItems = ArrayList<MediaItem>(songsToPlay.size)
@@ -6183,18 +6063,7 @@ class PlayerViewModel @Inject constructor(
             val item = buildPlaybackMediaItem(song, playlistId)
             val originalPosition = originalPositions?.get(song.id)?.removeFirstOrNull()
             val baseItem = if (originalPosition == null) item else MediaItemBuilder.withUnshuffledIndex(item, originalPosition)
-            val telegramAlternative = telegramAlternativeKey(song.title, song.artist)?.let(telegramByKey::get)
-            mediaItems += if (telegramAlternative != null &&
-                !com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, song)
-            ) {
-                // Stream audio from Telegram, but keep the YouTube MediaMetadata/artwork/title so
-                // the queue/full-player visuals remain the online YouTube Music version.
-                baseItem.buildUpon()
-                    .setUri(Uri.parse(telegramAlternative.contentUriString))
-                    .build()
-            } else {
-                baseItem
-            }
+            mediaItems += baseItem
         }
 
         PreparedPlaybackQueue(
@@ -6202,15 +6071,6 @@ class PlayerViewModel @Inject constructor(
             startIndex = startIndex
         )
     }
-
-    private fun telegramAlternativeKey(title: String, artist: String): String? {
-        val normalizedTitle = title.normalizeMetadataText()
-        val normalizedArtist = artist.normalizeMetadataText()
-        if (normalizedTitle.isNullOrBlank() || normalizedArtist.isNullOrBlank()) return null
-        return "${normalizedTitle.lowercase(Locale.ROOT)}|${normalizedArtist.lowercase(Locale.ROOT)}"
-    }
-
-
 
     private suspend fun internalPlaySongs(
         songsToPlay: List<Song>,
@@ -6253,8 +6113,7 @@ class PlayerViewModel @Inject constructor(
             withContext(Dispatchers.IO) {
                 coverFilteredSongs.filter { s ->
                     s.id == effectiveStartSongCandidate.id || s.isLocal ||
-                        com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, s) ||
-                        (s.telegramFileId != null && !isLocalModeOn && isOnlineNow)
+                        com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, s)
                 }
             }
         } else {
@@ -6263,8 +6122,7 @@ class PlayerViewModel @Inject constructor(
         val effectiveStartSong = songsToPlay.firstOrNull { it.id == effectiveStartSongCandidate.id } ?: songsToPlay.first()
         val isOnline = connectivityStateHolder.isOnline.value
         if (!isOnline) {
-            val hasOffline = com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, effectiveStartSong) ||
-                (effectiveStartSong.telegramFileId != null && musicRepository.telegramRepository.isFileCached(effectiveStartSong.telegramFileId))
+            val hasOffline = com.unshoo.pixelmusic.utils.OfflineAudioResolver.hasOfflineAudio(context, effectiveStartSong)
             if (!hasOffline) {
                 clearPreparingSongIfMatching()
                 _showNoInternetDialog.tryEmit(Unit)
@@ -6313,16 +6171,12 @@ class PlayerViewModel @Inject constructor(
         val startingUri = MediaItemBuilder.playbackUri(effectiveStartSong)
         val scheme = startingUri.scheme
         if (
-            scheme == "telegram" ||
             scheme == "netease" ||
             scheme == "qqmusic" ||
             scheme == "gdrive" ||
             scheme == "youtube" ||
             scheme == "monochrome"
         ) {
-            if (scheme == "telegram") {
-                ensureTelegramPlaybackObserversStarted()
-            }
             dualPlayerEngine.kickBackgroundResolve(startingUri)
         }
 
@@ -6785,7 +6639,7 @@ class PlayerViewModel @Inject constructor(
         val mediaItem = MediaItemBuilder.asManuallyQueued(buildPlaybackMediaItem(song))
         val uri = mediaItem.localConfiguration?.uri
         val scheme = uri?.scheme
-        if (uri != null && (scheme == "youtube" || scheme == "telegram" || scheme == "gdrive")) {
+        if (uri != null && (scheme == "youtube" || scheme == "gdrive")) {
             dualPlayerEngine.kickBackgroundResolve(uri)
         }
         runOnMainImmediate {
@@ -6808,7 +6662,7 @@ class PlayerViewModel @Inject constructor(
         val mediaItem = MediaItemBuilder.asManuallyQueued(buildPlaybackMediaItem(song))
         val uri = mediaItem.localConfiguration?.uri
         val scheme = uri?.scheme
-        if (uri != null && (scheme == "youtube" || scheme == "telegram" || scheme == "gdrive")) {
+        if (uri != null && (scheme == "youtube" || scheme == "gdrive")) {
             dualPlayerEngine.kickBackgroundResolve(uri)
         }
         runOnMainImmediate {
@@ -6877,7 +6731,7 @@ class PlayerViewModel @Inject constructor(
             withContext(Dispatchers.IO) {
                 mediaItems.take(3).forEachIndexed { idx, item ->
                     val scheme = item.localConfiguration?.uri?.scheme
-                    if (scheme == "youtube" || scheme == "telegram" || scheme == "gdrive") {
+                    if (scheme == "youtube" || scheme == "gdrive") {
                         runCatching {
                             mediaItems[idx] = dualPlayerEngine.preResolveForPlayback(item)
                         }

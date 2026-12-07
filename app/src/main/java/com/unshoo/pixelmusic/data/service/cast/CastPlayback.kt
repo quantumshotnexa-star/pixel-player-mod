@@ -53,7 +53,6 @@ class CastStream(val url: String, val mimeType: String)
  * around a seek would already be down by the time the report arrives, whereas
  * "the receiver is already on this track" stays true.
  *
- * A receiver cannot ask this app to resolve a `youtube://` or `telegram://`
  * address, and it cannot read a file on this phone. So the stream URL is
  * resolved here, on the phone, and the receiver is handed a finished URL — over
  * the LAN for local files (see [LanCastSource]). Anything that cannot be

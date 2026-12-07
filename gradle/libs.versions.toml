@@ -115,7 +115,6 @@ worktesting = { group = "androidx.work", name = "work-testing", version.ref = "w
 credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
-tdlib = { module = "com.github.tdlibx:td", version = "1.8.56" }
 androidx-paging-common = { group = "androidx.paging", name = "paging-common", version = "3.5.0" }
 androidx-app = { module = "androidx.car.app:app", version.ref = "app" }
 androidx-media = { module = "androidx.media:media", version.ref = "media" }

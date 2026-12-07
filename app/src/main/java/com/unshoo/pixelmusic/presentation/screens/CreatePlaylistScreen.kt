@@ -541,7 +541,6 @@ private fun CreatePlaylistContent(
                      val tabs = listOf(
                          StorageFilter.ALL to R.string.library_storage_filter_all_songs,
                          StorageFilter.LOCAL to R.string.library_storage_filter_local,
-                         StorageFilter.TELEGRAM to R.string.library_storage_filter_telegram,
                          StorageFilter.YOUTUBE to R.string.library_storage_filter_youtube
                      )
                      val selectedTabIndex = tabs.indexOfFirst { it.first == storageFilter }.coerceAtLeast(0)
@@ -569,13 +568,6 @@ private fun CreatePlaylistContent(
                                      StorageFilter.LOCAL -> {
                                          Icon(
                                              painter = painterResource(id = R.drawable.ic_phonef),
-                                             contentDescription = null,
-                                             modifier = Modifier.size(18.dp)
-                                         )
-                                     }
-                                     StorageFilter.TELEGRAM -> {
-                                         Icon(
-                                             painter = painterResource(id = R.drawable.telegram),
                                              contentDescription = null,
                                              modifier = Modifier.size(18.dp)
                                          )

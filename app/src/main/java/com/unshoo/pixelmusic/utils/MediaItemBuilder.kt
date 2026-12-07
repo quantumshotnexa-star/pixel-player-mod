@@ -93,7 +93,6 @@ object MediaItemBuilder {
         LocalArtworkUri.SCHEME,
         // Telegram covers are resolved in-process by TelegramCoilFetcher; the session's
         // BitmapLoader (Coil) can load them for the notification and lock screen.
-        "telegram_art",
         "content",
         "file",
         "android.resource",

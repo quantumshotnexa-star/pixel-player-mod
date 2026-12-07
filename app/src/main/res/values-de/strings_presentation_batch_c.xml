@@ -82,7 +82,7 @@
 
     <!-- Backfilled translations -->
     <string name="library_storage_filter_local">Nur lokal</string>
-    <string name="library_storage_filter_telegram">Telegramm</string>
+
     <string name="library_storage_filter_youtube">YouTube</string>
     <string name="library_storage_filter_downloaded_only">HERUNTERGELADEN</string>
     <string name="song_picker_filter_favorites">Gefallen</string>

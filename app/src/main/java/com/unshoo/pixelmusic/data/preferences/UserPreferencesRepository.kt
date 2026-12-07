@@ -288,9 +288,7 @@ constructor(
         val LIBRARY_TABS_ORDER = stringPreferencesKey("library_tabs_order")
         val IS_FOLDER_FILTER_ACTIVE = booleanPreferencesKey("is_folder_filter_active")
         val IS_FOLDERS_PLAYLIST_VIEW = booleanPreferencesKey("is_folders_playlist_view")
-        val SHOW_TELEGRAM_CLOUD_PLAYLISTS = booleanPreferencesKey("show_telegram_cloud_playlists")
         val HIDE_LOCAL_MEDIA = booleanPreferencesKey("hide_local_media")
-        val TELEGRAM_TOPIC_DISPLAY_MODE = stringPreferencesKey("telegram_topic_display_mode")
         val FOLDERS_SOURCE = stringPreferencesKey("folders_source")
         val FOLDER_BACK_GESTURE_NAVIGATION = booleanPreferencesKey("folder_back_gesture_navigation")
         val USE_SMOOTH_CORNERS = booleanPreferencesKey("use_smooth_corners")
@@ -447,8 +445,6 @@ constructor(
         val PERFORMANCE_MODE_ENABLED = booleanPreferencesKey("performance_mode_enabled")
         val AUDIO_OFFLOAD_ENABLED = booleanPreferencesKey("audio_offload_enabled")
         val DEDUPLICATE_QUEUE_ENTRIES = booleanPreferencesKey("deduplicate_queue_entries")
-        val PREFER_TELEGRAM_ALTERNATIVE = booleanPreferencesKey("prefer_telegram_alternative")
-        val TELEGRAM_USE_ONLINE_ALBUM_ART = booleanPreferencesKey("telegram_use_online_album_art")
         val USE_DEVICE_LIBRARY_MATCHES = booleanPreferencesKey("use_device_library_matches")
         val LISTENBRAINZ_TOKEN = stringPreferencesKey("listenbrainz_token")
         val LISTENBRAINZ_USERNAME = stringPreferencesKey("listenbrainz_username")
@@ -609,26 +605,6 @@ constructor(
     suspend fun setDeduplicateQueueEntries(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.DEDUPLICATE_QUEUE_ENTRIES] = enabled
-        }
-    }
-
-    val preferTelegramAlternativeFlow: Flow<Boolean> =
-            dataStore.data.map { preferences ->
-                preferences[PreferencesKeys.PREFER_TELEGRAM_ALTERNATIVE] ?: false
-            }
-
-    suspend fun setPreferTelegramAlternative(enabled: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.PREFER_TELEGRAM_ALTERNATIVE] = enabled
-        }
-    }
-
-    /** Telegram songs always use online artwork when a match exists (option removed). */
-    val telegramUseOnlineAlbumArtFlow: Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
-
-    suspend fun setTelegramUseOnlineAlbumArt(enabled: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.TELEGRAM_USE_ONLINE_ALBUM_ART] = enabled
         }
     }
 
@@ -1971,7 +1947,6 @@ constructor(
         dataStore.data.map { preferences ->
             when (preferences[PreferencesKeys.LAST_STORAGE_FILTER]) {
                 "LOCAL", "OFFLINE" -> StorageFilter.LOCAL
-                "TELEGRAM"         -> StorageFilter.TELEGRAM
                 "YOUTUBE", "ONLINE" -> StorageFilter.YOUTUBE
                 else               -> StorageFilter.ALL
             }
@@ -2280,20 +2255,10 @@ constructor(
             preferences[PreferencesKeys.IS_FOLDERS_PLAYLIST_VIEW] ?: false
         }
 
-    val showTelegramCloudPlaylistsFlow: Flow<Boolean> = dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.SHOW_TELEGRAM_CLOUD_PLAYLISTS] ?: true
-        }
-
     val hideLocalMediaFlow: Flow<Boolean> = dataStore.data
         .map { preferences ->
             preferences[PreferencesKeys.HIDE_LOCAL_MEDIA] ?: false
         }.distinctUntilChanged()
-
-    val telegramTopicDisplayModeFlow: Flow<TelegramTopicDisplayMode> = dataStore.data
-        .map { preferences ->
-            TelegramTopicDisplayMode.fromStorageKey(preferences[PreferencesKeys.TELEGRAM_TOPIC_DISPLAY_MODE])
-        }
 
     val foldersSourceFlow: Flow<FolderSource> = dataStore.data
         .map { preferences ->
@@ -2376,21 +2341,9 @@ constructor(
         }
     }
 
-    suspend fun setShowTelegramCloudPlaylists(show: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.SHOW_TELEGRAM_CLOUD_PLAYLISTS] = show
-        }
-    }
-
     suspend fun setHideLocalMedia(hide: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.HIDE_LOCAL_MEDIA] = hide
-        }
-    }
-
-    suspend fun setTelegramTopicDisplayMode(mode: TelegramTopicDisplayMode) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.TELEGRAM_TOPIC_DISPLAY_MODE] = mode.storageKey
         }
     }
 
