@@ -1,0 +1,239 @@
+name: Build lowend APK
+
+# One-shot pipeline for this repo: mirror upstream ThePixelMusic into main,
+# replay the lowend work onto that exact commit in src/, then build and publish a
+# signed arm64-v8a release APK from that tree. The keystore is generated inside
+# the runner, so no repository secret is needed from the owner.
+#
+# The Actions token is not allowed to create or update workflow files, so the
+# pushed trees deliberately omit .github/workflows. This file is re-added to
+# main by the owner tooling after each run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-lowend
+  cancel-in-progress: false
+
+env:
+  CI_STORE_PASS: pixelplayermod-lowend-ci
+  UPSTREAM: https://github.com/ianshulyadav/ThePixelMusic.git
+  UPSTREAM_SHA: 15cd37dc
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore the replay tooling if the mirror dropped it
+        run: |
+          set -euo pipefail
+          if [ ! -f tools/apply_lowend.py ]; then
+            echo "tools/ missing on this commit, restoring from the previous pipeline commit"
+            git fetch --depth 1 origin 4304e66bd9bd4c78910cc949f7c287767a52418e
+            git checkout FETCH_HEAD -- tools
+          fi
+          ls tools
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Clone upstream at the pinned commit
+        run: |
+          set -euo pipefail
+          git clone --quiet "$UPSTREAM" src
+          git -C src checkout --quiet "$UPSTREAM_SHA"
+          git -C src log --oneline -1
+
+      - name: Replay the lowend programme
+        run: |
+          set -euo pipefail
+          python3 tools/apply_lowend.py src
+
+      - name: Drop the Telegram string resources
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, re
+          pat = re.compile(r'^\s*<string name="[^"]*(?:telegram|topic_mode_|topics_display)[^"]*"[^>]*>.*?</string>\s*$', re.M)
+          total = 0
+          for f in glob.glob('src/app/src/main/res/values*/strings*.xml'):
+              t = open(f, encoding='utf-8').read()
+              t2, n = pat.subn('', t)
+              if n:
+                  open(f, 'w', encoding='utf-8').write(t2)
+                  total += n
+          print('removed %d string entries' % total)
+          PY
+
+      - name: Commit and push lowend (work branch)
+        run: |
+          set -uo pipefail
+          cd src
+          git config user.name "pixel-player-mod"
+          git config user.email "pixel-player-mod@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf .github/workflows
+          cp -r "$GITHUB_WORKSPACE/tools" tools
+          git checkout -q -B lowend
+          git add -A
+          git commit -q -m "lowend: remove the Telegram feature and its TDLib dependency"
+          if git push -f origin refs/heads/lowend:refs/heads/lowend 2>/tmp/push.log; then
+            echo "pushed lowend $(git rev-parse --short HEAD)"
+            exit 0
+          fi
+          echo "::error::lowend push failed, publishing the reason to the ci-notes branch"
+          git checkout -q --orphan ci-notes
+          git rm -rq --cached . > /dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/push.log ci-error.txt
+          git add ci-error.txt
+          git commit -q -m "ci: lowend push failed"
+          git push -f origin refs/heads/ci-notes:refs/heads/ci-notes || true
+          exit 1
+
+      - name: Commit and push main (upstream mirror)
+        run: |
+          set -uo pipefail
+          cd src
+          git checkout -q -B import-main "$UPSTREAM_SHA"
+          rm -rf .github/workflows
+          cp -r "$GITHUB_WORKSPACE/tools" tools
+          git add -A
+          git commit -q -m "Import upstream ThePixelMusic at ${UPSTREAM_SHA} (GPL-3.0, LICENSE and upstream credit preserved)"
+          if git push -f origin refs/heads/import-main:refs/heads/main 2>/tmp/pushmain.log; then
+            echo "pushed main $(git rev-parse --short HEAD)"
+            exit 0
+          fi
+          echo "::error::main push failed, publishing the reason to the ci-notes branch"
+          git checkout -q --orphan ci-notes-main
+          git rm -rq --cached . > /dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/pushmain.log ci-error-main.txt
+          git add ci-error-main.txt
+          git commit -q -m "ci: main push failed"
+          git push -f origin refs/heads/ci-notes-main:refs/heads/ci-notes-main || true
+
+      - name: Restore the lowend branch in src for the build
+        run: |
+          set -euo pipefail
+          # The main push checked src out at the upstream commit; put the lowend
+          # work back so the release build compiles the lowend tree, not upstream.
+          git -C src checkout -q lowend
+          git -C src log --oneline -1
+          test -f src/app/build.gradle.kts
+          if grep -q -i "tdlib" src/app/build.gradle.kts; then
+            echo "::error::the build tree still declares tdlib"
+            exit 1
+          fi
+
+      - name: Install Android SDK 37 (canary channel)
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          echo "sdk root: $SDK"
+          ls "$SDK" || true
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n 1)"
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          "$SDKMANAGER" --version
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --channel=3 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "platforms;android-36"
+          ls "$SDK/platforms"
+
+      - name: Generate the CI keystore inside the build tree
+        run: |
+          set -euo pipefail
+          cd src
+          keytool -genkeypair -v \
+            -keystore vz-pixelmusic.jks \
+            -storetype PKCS12 \
+            -storepass "$CI_STORE_PASS" \
+            -keypass "$CI_STORE_PASS" \
+            -alias pixelplayer \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Pixel Player Mod, OU=lowend, O=PixelPlayerMod, L=NA, ST=NA, C=IN"
+          printf 'storePassword=%s\nkeyAlias=pixelplayer\nkeyPassword=%s\n' "$CI_STORE_PASS" "$CI_STORE_PASS" > keystore.properties
+          printf 'sdk.dir=%s\n' "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+          ls -l vz-pixelmusic.jks keystore.properties local.properties
+
+      - name: Build release APK (arm64-v8a)
+        run: |
+          set -euo pipefail
+          cd src
+          ./gradlew :app:assembleRelease \
+            -Ppixelmusic.enableAbiSplits=true \
+            -Ppixelmusic.onlyArm64=true \
+            -PAPP_VERSION_CODE="${{ github.run_number }}" \
+            -PAPP_VERSION_NAME="1.8.11-lowend.${{ github.run_number }}" \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
+            --stacktrace
+
+      - name: Verify the APK is signed, arm64 and Telegram-free
+        run: |
+          set -euo pipefail
+          cd src
+          APK="app/build/outputs/apk/release/app-arm64-v8a-release.apk"
+          ls -lh app/build/outputs/apk/release/
+          test -f "$APK"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS="$(ls "$SDK/build-tools" | sort -V | tail -n 1)"
+          "$SDK/build-tools/$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$SDK/build-tools/$BUILD_TOOLS/aapt2" dump badging "$APK" | head -5
+          echo "native library entries in the APK:"
+          unzip -l "$APK" | grep "lib/" || true
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/" || { echo "::error::no arm64 native libs"; exit 1; }
+          if unzip -l "$APK" | grep -qi "libtdjni"; then
+            echo "::error::TDLib is still packaged in the lowend APK"
+            exit 1
+          fi
+          echo "APK_BYTES=$(stat -c%s "$APK")" >> "$GITHUB_ENV"
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-player-mod-arm64-release
+          path: src/app/build/outputs/apk/release/app-arm64-v8a-release.apk
+          if-no-files-found: error
+
+      - name: Publish release asset
+        run: |
+          set -euo pipefail
+          cd src
+          TAG="lowend-build-${{ github.run_number }}"
+          APK="app/build/outputs/apk/release/app-arm64-v8a-release.apk"
+          NOTES="Signed arm64-v8a release APK built from lowend at $(git rev-parse HEAD). Keystore generated in CI, no owner secrets. Telegram/TDLib removed. Build only: no on-device performance has been measured."
+          gh release create "$TAG" "$APK#PixelPlayerMod-arm64-v8a-release.apk" \
+            --target lowend \
+            --title "Pixel Player Mod lowend build ${{ github.run_number }}" \
+            --notes "$NOTES" \
+            --latest=false
+          echo "release_url=$(gh release view "$TAG" --json url -q .url)" >> "$GITHUB_ENV"
+          echo "LOWEND_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Signed arm64-v8a release APK"
+            echo ""
+            echo "- lowend commit: ${LOWEND_SHA}"
+            echo "- APK bytes: ${APK_BYTES}"
+            echo "- Release: ${release_url}"
+          } >> "$GITHUB_STEP_SUMMARY"
